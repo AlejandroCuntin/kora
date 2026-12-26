@@ -12,9 +12,9 @@
 </p>
 
 <p align="center">
-  <a href="https://alejandrocuntin.github.io/kora/"><strong>Probar ahora en web / móvil →</strong></a>
+  <a href="https://github.com/AlejandroCuntin/kora/releases/latest"><strong>Descargar para Windows (.exe) ↓</strong></a>
   &nbsp;·&nbsp;
-  <a href="#instalar-en-escritorio-windows">Instalar en Windows</a>
+  <a href="https://alejandrocuntin.github.io/kora/"><strong>Probar en web / móvil →</strong></a>
   &nbsp;·&nbsp;
   <a href="#sincronización-opcional-pc--móvil-supabase-gratis">Sincronizar PC ↔ Móvil</a>
   &nbsp;·&nbsp;
@@ -49,6 +49,17 @@ Kora nace para organizar tu semana sin suscripciones, sin ruido visual y sin dep
 
 ## Instalar en escritorio (Windows)
 
+### Opción rápida (sin instalar Node.js)
+
+Descarga la última versión desde **[GitHub Releases](https://github.com/AlejandroCuntin/kora/releases/latest)**:
+
+- **`Kora-Setup-1.0.0.exe`**: instalador de Windows con acceso directo en el Escritorio y Menú Inicio.
+- **`Kora-1.0.0-Portable.exe`**: ejecutable portable en un solo archivo, sin instalación.
+
+> Al ser una app open source sin certificado comercial de pago, la primera vez Windows SmartScreen puede mostrar un aviso azul: pulsa **Más información → Ejecutar de todas formas**.
+
+### Desde el código fuente
+
 Requisitos: [Node.js 20+](https://nodejs.org/).
 
 ```powershell
@@ -63,6 +74,7 @@ npm start
 | Comando | Descripción |
 | :--- | :--- |
 | `npm start` | Abre Kora en escritorio (Electron) |
+| `npm run build:win` | Genera el instalador y el portable `.exe` en `dist/` |
 | `npm test` | Ejecuta toda la suite de tests (lógica, persistencia, sincronización y Electron) |
 | `npm run test:ui` | Comprueba la interfaz con una agenda temporal |
 

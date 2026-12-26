@@ -27,14 +27,62 @@
   "scripts": {
     "postinstall": "node tools/setup-windows-exe.mjs",
     "start": "electron .",
+    "build:win": "electron-builder --win",
     "capturas": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/capturar-ventanas.ps1",
     "test": "node --test \"tests/*.test.js\"",
     "test:ui": "node tools/run-verification.cjs",
     "benchmark": "node tools/run-verification.cjs --benchmark",
     "benchmark:views": "node tools/benchmark-views.mjs"
   },
+  "build": {
+    "appId": "com.alejandrocuntin.kora",
+    "productName": "Kora",
+    "asar": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main/**/*",
+      "ui/**/*",
+      "preload.cjs",
+      "assets/identidad/kora/**/*",
+      "package.json",
+      "!tests/**/*",
+      "!tools/**/*",
+      "!assets/tipografias/**/*"
+    ],
+    "win": {
+      "icon": "assets/identidad/kora/kora.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Kora",
+      "artifactName": "Kora-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Kora-${version}-Portable.${ext}"
+    }
+  },
   "devDependencies": {
     "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
     "rcedit": "^5.0.2"
   }
 }

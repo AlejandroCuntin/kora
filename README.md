@@ -21,9 +21,7 @@
   <a href="LICENSE">Licencia MIT</a>
 </p>
 
-<p align="center">
-  <img src="screenshots/01-horario-semana-oscuro.png" alt="Horario semanal de Kora en tema oscuro" width="900" />
-</p>
+https://github.com/user-attachments/assets/fbd482b1-2b45-4bcc-abff-de3059b929c4
 
 <table>
   <tr>

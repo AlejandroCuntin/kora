@@ -6573,8 +6573,9 @@ select.settings-select:not(.block-category-select) {
 }
 
 /* Ocultar controles exclusivos de escritorio Windows cuando corre en modo Web/PWA */
-:root[data-env="web"] .win-titlebar {
-  display: none;
+:root[data-env="web"] .win-titlebar,
+:root[data-env="web"] .desktop-only-card {
+  display: none !important;
 }
 
 :root[data-env="web"] #app {
@@ -7838,7 +7839,8 @@ select.settings-select:not(.block-category-select) {
     flex: none;
   }
 
-  .settings-page .settings-px-wrap {
+  .settings-page .settings-px-wrap,
+  .mobile-hide-card {
     display: none;
   }
 

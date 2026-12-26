@@ -21,6 +21,60 @@
   <a href="LICENSE">Licencia MIT</a>
 </p>
 
+<p align="center">
+  <img src="screenshots/01-horario-semana-oscuro.png" alt="Horario semanal de Kora en tema oscuro" width="900" />
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="screenshots/03-horario-semana-claro-azul.png" alt="Tema claro y paleta azul" /><br />
+      <sub><strong>Tema claro · Paleta azul</strong></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="screenshots/06-tareas.png" alt="Vista de Tareas" /><br />
+      <sub><strong>Tareas por bloque y bandeja general</strong></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="screenshots/08-notas.png" alt="Editor de Notas" /><br />
+      <sub><strong>Notas con secciones y casillas</strong></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="screenshots/05-horario-mes.png" alt="Vista mensual" /><br />
+      <sub><strong>Vista mensual</strong></sub>
+    </td>
+  </tr>
+</table>
+
+<details>
+  <summary><strong>Ver más capturas (Tema azul oscuro, Vista Día, Categorías y Móvil PWA)</strong></summary>
+  <br />
+  <table>
+    <tr>
+      <td align="center" width="50%">
+        <img src="screenshots/02-horario-semana-azul.png" alt="Tema oscuro y paleta azul" /><br />
+        <sub><strong>Tema oscuro · Paleta azul</strong></sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="screenshots/04-horario-dia.png" alt="Vista Día" /><br />
+        <sub><strong>Vista Día</strong></sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="50%">
+        <img src="screenshots/07-categorias.png" alt="Categorías personalizables" /><br />
+        <sub><strong>Categorías</strong></sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="screenshots/10-movil-pwa.png" alt="Versión móvil PWA" width="240" /><br />
+        <sub><strong>Versión móvil (PWA)</strong></sub>
+      </td>
+    </tr>
+  </table>
+</details>
+
 ---
 
 ## Por qué Kora

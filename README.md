@@ -33,13 +33,13 @@ Kora nace para organizar tu semana sin suscripciones, sin ruido visual y sin dep
 
 ### Qué incluye
 
-- **Horario en Día, Semana y Mes**: crea, mueve y redimensiona bloques con precisión, repeticiones semanales o diarias, bloques de examen y autocompletado automático al pasar la hora.
-- **Tareas organizadas**: gestiona pendientes vinculados a bloques del horario o en tu bandeja general, con confirmación al completar y deshacer (`Ctrl + Z`).
+- **Horario en Día, Semana y Mes**: crea, mueve y redimensiona bloques con precisión, repeticiones semanales o diarias, bloques importantes y autocompletado automático al pasar la hora.
+- **Tareas organizadas**: gestiona pendientes independientes por bloque del horario o en tu bandeja general, con confirmación al completar y deshacer (`Ctrl + Z`).
 - **Categorías personalizables**: paleta propia y colores personalizados, siglas rápidas y archivado por fecha.
-- **Notas en Markdown ligero**: listas, casillas interactivas, secciones, separadores y tablas rápidas con guardado automático.
-- **Avisos y notificación inicial configurables**: elige el rango de días de antelación, horario de silencio y si el aviso al abrir sale siempre, una vez al día, solo en una franja horaria o nunca.
+- **Notas en Markdown ligero**: listas, casillas interactivas, secciones, separadores, tablas rápidas e imágenes con posición y tamaño libres en el lienzo.
+- **Avisos y notificación inicial configurables**: elige el rango de días de antelación, horario de silencio y si el aviso al abrir sale siempre, una vez al día, varias veces al día, solo en una franja horaria o nunca.
 - **App de escritorio (Windows) + PWA móvil instalable**: arranque instantáneo desde caché offline, interfaz adaptada al pulgar, tema oscuro/claro y paletas ámbar o azul.
-- **Copias de seguridad locales**: copias diarias automáticas, copias manuales y exportación/importación en JSON.
+- **Local-first con copias automáticas**: tus datos se guardan en local en tu dispositivo con copias diarias automáticas.
 
 ---
 

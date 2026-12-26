@@ -473,7 +473,7 @@ function showWindow() {
 }
 
 function windowChromeColors(settings) {
-  const light = settings?.theme === 'light' || (settings?.theme === 'system' && !nativeTheme.shouldUseDarkColors);
+  const light = settings?.theme === 'light';
   const amber = settings?.palette !== 'blue';
   const color = amber
     ? (light ? '#f6f5f2' : '#0e0e10')

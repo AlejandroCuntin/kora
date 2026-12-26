@@ -42,7 +42,7 @@ export function normalizeSettings(value) {
   s.openingWindowStart = integer(source.openingWindowStart, 0, 1439, DEFAULT_SETTINGS.openingWindowStart);
   s.openingWindowEnd = integer(source.openingWindowEnd, 0, 1439, DEFAULT_SETTINGS.openingWindowEnd);
   s.name = typeof source.name === 'string' ? source.name.trim().slice(0, 40) : '';
-  s.theme = choice(source.theme, ['dark', 'light', 'system'], 'dark');
+  s.theme = choice(source.theme, ['dark', 'light'], 'dark');
   s.palette = choice(source.palette, ['amber', 'blue'], 'amber');
   s.normalColor = typeof source.normalColor === 'string' && /^#[0-9a-f]{6}$/i.test(source.normalColor)
     ? source.normalColor.toLowerCase() : null;

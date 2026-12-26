@@ -168,8 +168,7 @@ function ensureNormalColorUI() {
 }
 
 function renderTheme() {
-  const light = data.settings.theme === 'light'
-    || (data.settings.theme === 'system' && !matchMedia('(prefers-color-scheme: dark)').matches);
+  const light = data.settings.theme === 'light';
   const palette = data.settings.palette === 'blue' ? 'blue' : 'amber';
   document.documentElement.dataset.theme = light ? 'light' : 'dark';
   document.documentElement.dataset.palette = palette;
@@ -195,7 +194,7 @@ function renderTheme() {
   $('#brandMark').src = brandSrc;
   const splashBrand = $('#splashBrandMark');
   if (splashBrand) splashBrand.src = brandSrc;
-  for (const [id, value] of [['themeDark', 'dark'], ['themeLight', 'light'], ['themeSystem', 'system']]) {
+  for (const [id, value] of [['themeDark', 'dark'], ['themeLight', 'light']]) {
     const button = $(`#${id}`);
     button?.classList.toggle('active', data.settings.theme === value);
     button?.setAttribute('aria-pressed', String(data.settings.theme === value));
@@ -2696,7 +2695,6 @@ function wire() {
   });
   $('#themeDark').onclick = () => { data.settings.theme = 'dark'; renderTheme(); save(); };
   $('#themeLight').onclick = () => { data.settings.theme = 'light'; renderTheme(); save(); };
-  $('#themeSystem').onclick = () => { data.settings.theme = 'system'; renderTheme(); save(); };
   $('#resetAppearance').onclick = () => {
     confirmRemoval({
       title: '¿Restablecer la apariencia?',

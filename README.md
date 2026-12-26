@@ -21,10 +21,6 @@
   <a href="LICENSE">Licencia MIT</a>
 </p>
 
-<p align="center">
-  <img src="capturas/01-horario-semana.png" alt="Vista semanal de Kora" width="900" />
-</p>
-
 ---
 
 ## Por qué Kora

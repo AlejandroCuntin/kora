@@ -1,9 +1,25 @@
-# Kora
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/identidad/kora/marca-oscura.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/identidad/kora/marca-clara.svg" />
+    <img src="assets/identidad/kora/marca-oscura.svg" alt="Kora" width="190" />
+  </picture>
+</p>
 
-**Tu semana en claro.**  
-Agenda semanal open source y *local-first* para Windows y móvil (PWA), con horario, tareas, categorías, notas y sincronización opcional PC ↔ móvil.
+<p align="center">
+  <strong>Tu semana en claro.</strong><br />
+  Agenda semanal open source y <em>local-first</em> para Windows y móvil (PWA), con horario, tareas, categorías, notas y sincronización opcional PC ↔ móvil.
+</p>
 
-[Descargar para Windows (.exe) ↓](https://github.com/AlejandroCuntin/kora/releases/latest) · [Probar en web / móvil →](https://alejandrocuntin.github.io/kora/) · [Sincronizar PC ↔ Móvil](#sincronización-opcional-pc--móvil-supabase-gratis) · [Licencia MIT](LICENSE)
+<p align="center">
+  <a href="https://github.com/AlejandroCuntin/kora/releases/latest"><strong>Descargar para Windows (.exe) ↓</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://alejandrocuntin.github.io/kora/"><strong>Probar en web / móvil →</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#sincronización-opcional-pc--móvil-supabase-gratis">Sincronizar PC ↔ Móvil</a>
+  &nbsp;·&nbsp;
+  <a href="LICENSE">Licencia MIT</a>
+</p>
 
 ---
 

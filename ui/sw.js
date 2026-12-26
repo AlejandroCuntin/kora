@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kora-pwa-v124';
+const CACHE_NAME = 'kora-pwa-v125';
 const ASSETS = [
   './',
   './index.html',
@@ -41,6 +41,8 @@ const ASSETS = [
   './manifest.webmanifest',
   '../assets/identidad/kora/marca-oscura.svg',
   '../assets/identidad/kora/marca-clara.svg',
+  '../assets/identidad/kora/marca-azul-oscura.svg',
+  '../assets/identidad/kora/marca-azul-clara.svg',
   '../assets/identidad/kora/icono.svg',
   '../assets/identidad/kora/kora.png',
 ];

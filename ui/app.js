@@ -188,7 +188,10 @@ function renderTheme() {
     if (fontInp) fontInp.max = String(maxPx);
   }
 
-  const brandSrc = `../assets/identidad/kora/marca-${light ? 'clara' : 'oscura'}.svg`;
+  const brandFile = palette === 'blue'
+    ? (light ? 'marca-azul-clara.svg' : 'marca-azul-oscura.svg')
+    : (light ? 'marca-clara.svg' : 'marca-oscura.svg');
+  const brandSrc = `../assets/identidad/kora/${brandFile}`;
   $('#brandMark').src = brandSrc;
   const splashBrand = $('#splashBrandMark');
   if (splashBrand) splashBrand.src = brandSrc;

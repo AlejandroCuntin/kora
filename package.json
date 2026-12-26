@@ -28,11 +28,9 @@
     "postinstall": "node tools/setup-windows-exe.mjs",
     "start": "electron .",
     "build:win": "electron-builder --win",
-    "capturas": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/capturar-ventanas.ps1",
     "test": "node --test \"tests/*.test.js\"",
     "test:ui": "node tools/run-verification.cjs",
-    "benchmark": "node tools/run-verification.cjs --benchmark",
-    "benchmark:views": "node tools/benchmark-views.mjs"
+    "benchmark": "node tools/run-verification.cjs --benchmark"
   },
   "build": {
     "appId": "com.alejandrocuntin.kora",

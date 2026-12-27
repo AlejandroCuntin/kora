@@ -8615,13 +8615,15 @@ select.settings-select:not(.block-category-select) {
 .block-detail-dialog .block-detail-header-wrap {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   min-width: 0;
 }
 .block-detail-dialog .block-detail-dialog-title {
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.018em;
   color: var(--ink);
   line-height: 1.25;
 }
@@ -8668,6 +8670,14 @@ select.settings-select:not(.block-category-select) {
 .block-detail-dialog .block-detail-top {
   align-items: flex-start;
   justify-content: space-between;
+  padding: 22px 24px 8px;
+  border-bottom: 0;
+}
+.block-detail-dialog .block-detail-body {
+  padding: 8px 24px 16px;
+}
+.block-detail-dialog .block-detail-footer {
+  padding: 14px 24px 20px;
 }
 .block-detail-status-btn {
   flex: none;

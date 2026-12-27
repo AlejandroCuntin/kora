@@ -2396,9 +2396,6 @@ export function renderNotesView(container, ctx) {
       openBtn.append(iconSpan, titleSpan, typeBadge);
       openBtn.onclick = () => onOpenNote?.(note.id);
 
-      const updated = formatUpdatedDate(note.updatedAt || note.createdAt);
-      const meta = el('span', 'act-meta-right', updated);
-
       const actions = el('div', 'act-actions');
       const editBtn = el('button', 'task-action act-edit-btn', 'Editar');
       editBtn.type = 'button';
@@ -2419,7 +2416,7 @@ export function renderNotesView(container, ctx) {
       };
       actions.append(editBtn, delBtn);
 
-      row.append(dragHandle, openBtn, meta, actions);
+      row.append(dragHandle, openBtn, actions);
       list.append(row);
     }
     section.append(list);

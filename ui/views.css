@@ -5422,7 +5422,7 @@ select.settings-select:not(.block-category-select) {
 }
 
 .note-row-title {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
   font-family: var(--sans);
   font-size: 14.5px;

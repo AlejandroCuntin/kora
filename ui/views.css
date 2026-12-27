@@ -5365,12 +5365,25 @@ select.settings-select:not(.block-category-select) {
   user-select: none;
 }
 
+.note-drop-placeholder {
+  border-radius: 12px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 48%, var(--rule));
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  box-sizing: border-box;
+  transition: height 160ms ease;
+}
+
 .note-act-card.is-dragging {
-  position: relative;
-  z-index: 5;
-  background: var(--hover);
+  background: color-mix(in srgb, var(--surface) 92%, var(--ink) 8%);
   border-color: var(--accent);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42), 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent);
+  will-change: transform;
+}
+
+.note-act-card.is-dragging.is-settling {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  border-color: var(--rule);
 }
 
 .note-act-card.is-dragging .note-drag-handle {

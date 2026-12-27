@@ -2225,63 +2225,119 @@ export function renderNotesView(container, ctx) {
     const list = el('div', 'act-list-table notes-reorder-list');
     list.setAttribute('role', 'list');
 
+    const animateSiblingsFlip = (mutateDom) => {
+      const siblings = [...list.querySelectorAll('.note-act-card:not(.is-dragging)')];
+      const before = new Map(siblings.map((s) => [s, s.getBoundingClientRect().top]));
+      mutateDom();
+      for (const s of siblings) {
+        const oldTop = before.get(s);
+        const newTop = s.getBoundingClientRect().top;
+        const delta = oldTop - newTop;
+        if (Math.abs(delta) < 0.5) continue;
+        s.style.transition = 'none';
+        s.style.transform = `translate3d(0, ${delta}px, 0)`;
+        void s.offsetHeight;
+        s.style.transition = 'transform 210ms cubic-bezier(0.22, 1, 0.36, 1)';
+        s.style.transform = 'translate3d(0, 0, 0)';
+      }
+    };
+
     const attachDragReorder = (handle, row) => {
       handle.addEventListener('pointerdown', (ev) => {
         if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+        if (list.classList.contains('is-reordering')) return;
         ev.preventDefault();
         ev.stopPropagation();
 
         const origIds = [...list.querySelectorAll('.note-act-card')].map((n) => n.dataset.noteId);
+        const startRect = row.getBoundingClientRect();
+        const startY = ev.clientY;
+        let currentDy = 0;
         let moved = false;
         let active = true;
 
+        const placeholder = el('div', 'note-drop-placeholder');
+        placeholder.style.height = `${startRect.height}px`;
+        row.after(placeholder);
+
         row.classList.add('is-dragging');
         list.classList.add('is-reordering');
+        row.style.position = 'fixed';
+        row.style.left = `${startRect.left}px`;
+        row.style.top = `${startRect.top}px`;
+        row.style.width = `${startRect.width}px`;
+        row.style.margin = '0';
+        row.style.zIndex = '1000';
+        row.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        row.style.transition = 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, border-color 160ms ease';
+        void row.offsetHeight;
+        row.style.transform = 'translate3d(0, 0, 0) scale(1.028)';
+
         try { handle.setPointerCapture(ev.pointerId); } catch {}
 
         const onMove = (moveEv) => {
           if (!active) return;
           moveEv.preventDefault();
-          const y = moveEv.clientY;
+          currentDy = moveEv.clientY - startY;
+          row.style.transition = 'box-shadow 160ms ease, border-color 160ms ease';
+          row.style.transform = `translate3d(0, ${currentDy}px, 0) scale(1.028)`;
+
+          const dragCenterY = startRect.top + currentDy + startRect.height / 2;
 
           // Auto-scroll suave si nos acercamos al borde superior o inferior
           const scrollParent = container.closest('.view-panel') || wrap;
           if (scrollParent && scrollParent.getBoundingClientRect) {
             const sr = scrollParent.getBoundingClientRect();
-            if (y < sr.top + 48) scrollParent.scrollTop -= 8;
-            else if (y > sr.bottom - 48) scrollParent.scrollTop += 8;
+            if (moveEv.clientY < sr.top + 56) scrollParent.scrollTop -= 9;
+            else if (moveEv.clientY > sr.bottom - 56) scrollParent.scrollTop += 9;
           }
 
-          const siblings = [...list.querySelectorAll('.note-act-card')].filter((elItem) => elItem !== row);
+          const siblings = [...list.querySelectorAll('.note-act-card:not(.is-dragging)')];
           for (const sib of siblings) {
             const rect = sib.getBoundingClientRect();
             const mid = rect.top + rect.height / 2;
-            const rowIsBefore = Boolean(row.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_FOLLOWING);
-            if (rowIsBefore && y > mid) {
-              sib.after(row);
+            const phIsBefore = Boolean(placeholder.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_FOLLOWING);
+            if (phIsBefore && dragCenterY > mid) {
+              animateSiblingsFlip(() => sib.after(placeholder));
               moved = true;
               break;
             }
-            if (!rowIsBefore && y < mid) {
-              sib.before(row);
+            if (!phIsBefore && dragCenterY < mid) {
+              animateSiblingsFlip(() => sib.before(placeholder));
               moved = true;
               break;
             }
           }
         };
 
+        const cleanupInlineStyles = () => {
+          row.classList.remove('is-dragging', 'is-settling');
+          list.classList.remove('is-reordering');
+          row.style.position = '';
+          row.style.left = '';
+          row.style.top = '';
+          row.style.width = '';
+          row.style.margin = '';
+          row.style.zIndex = '';
+          row.style.transform = '';
+          row.style.transition = '';
+          for (const s of list.querySelectorAll('.note-act-card')) {
+            s.style.transform = '';
+            s.style.transition = '';
+          }
+        };
+
         const finish = (cancelled = false) => {
           if (!active) return;
           active = false;
-          row.classList.remove('is-dragging');
-          list.classList.remove('is-reordering');
           handle.removeEventListener('pointermove', onMove);
           handle.removeEventListener('pointerup', onUp);
           handle.removeEventListener('pointercancel', onCancel);
           try { handle.releasePointerCapture(ev.pointerId); } catch {}
 
           if (cancelled) {
-            // Restaurar orden original si se canceló
+            placeholder.replaceWith(row);
+            cleanupInlineStyles();
             const byId = new Map([...list.querySelectorAll('.note-act-card')].map((n) => [n.dataset.noteId, n]));
             for (const id of origIds) {
               const node = byId.get(id);
@@ -2289,9 +2345,21 @@ export function renderNotesView(container, ctx) {
             }
             return;
           }
-          const newIds = [...list.querySelectorAll('.note-act-card')].map((n) => n.dataset.noteId);
-          const changed = moved && newIds.some((id, idx) => id !== origIds[idx]);
-          if (changed) onReorderNotes?.(newIds);
+
+          const targetRect = placeholder.getBoundingClientRect();
+          const dropDx = targetRect.left - startRect.left;
+          const dropDy = targetRect.top - startRect.top;
+          row.classList.add('is-settling');
+          row.style.transition = 'transform 190ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 190ms ease, border-color 190ms ease';
+          row.style.transform = `translate3d(${dropDx}px, ${dropDy}px, 0) scale(1)`;
+
+          setTimeout(() => {
+            placeholder.replaceWith(row);
+            cleanupInlineStyles();
+            const newIds = [...list.querySelectorAll('.note-act-card')].map((n) => n.dataset.noteId);
+            const changed = moved && newIds.some((id, idx) => id !== origIds[idx]);
+            if (changed) onReorderNotes?.(newIds);
+          }, 195);
         };
 
         const onUp = () => finish(false);

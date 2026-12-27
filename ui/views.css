@@ -8612,6 +8612,19 @@ select.settings-select:not(.block-category-select) {
 }
 
 /* --- Ficha rápida de bloque con el mismo estilo visual (barra lateral + título en color + pastillas tintadas) --- */
+.block-detail-dialog .block-detail-header-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.block-detail-dialog .block-detail-dialog-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+}
 .block-detail-dialog .block-detail-heading {
   position: relative;
   padding-left: 14px;
@@ -8626,7 +8639,8 @@ select.settings-select:not(.block-category-select) {
   border-radius: 4px;
   background: var(--blk-detail-color, var(--accent));
 }
-.block-detail-dialog #blockDetailTitle {
+.block-detail-dialog .block-detail-name {
+  font-size: 15px;
   color: var(--blk-detail-color, var(--ink));
   font-weight: 600;
 }
@@ -8652,7 +8666,7 @@ select.settings-select:not(.block-category-select) {
   border-radius: 13px;
 }
 .block-detail-dialog .block-detail-top {
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
 }
 .block-detail-status-btn {
@@ -8687,12 +8701,28 @@ select.settings-select:not(.block-category-select) {
   align-items: center;
   gap: 8px;
 }
+.block-detail-dialog .block-detail-footer .primary-btn {
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.block-detail-dialog .block-detail-footer .add-cancel-btn,
 .block-detail-dialog .block-detail-footer .block-delete-subtle {
+  min-height: 36px;
   color: var(--ink-soft);
   background: var(--paper-2);
   border: 1px solid var(--edge);
   border-radius: 8px;
   padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.block-detail-dialog .block-detail-footer .add-cancel-btn:hover {
+  color: var(--ink);
+  background: var(--hover);
+  border-color: var(--edge);
 }
 .block-detail-dialog .block-detail-footer .block-delete-subtle:hover,
 .block-detail-dialog .block-detail-footer .block-delete-subtle:focus-visible {

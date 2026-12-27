@@ -98,19 +98,23 @@ export function createBlockView({
     }[currentKind];
 
     const top = el('header', 'block-detail-top');
+    const headerWrap = el('div', 'block-detail-header-wrap');
+    const dialogTitle = el('h2', 'block-detail-dialog-title', 'Editar bloque');
+    dialogTitle.id = 'blockDetailTitle';
+    dialogTitle.tabIndex = -1;
+
     const headerText = el('div', 'block-detail-heading');
     const titleRow = el('div', 'block-detail-title-row');
     const accentColor = currentKind === 'examen'
       ? 'var(--lacre)'
       : (block.color || assignedCategory?.color || 'var(--normal-color)');
     dialog.style.setProperty('--blk-detail-color', accentColor);
-    const heading = el('h2', '', block.text || 'Bloque');
-    heading.id = 'blockDetailTitle';
-    heading.tabIndex = -1;
+    const blockName = el('span', 'block-detail-name', block.text || 'Bloque');
     const kindBadge = el('span', `block-kind-pill ${KIND_INFO.cls}`, KIND_INFO.label);
-    titleRow.append(heading, kindBadge);
+    titleRow.append(blockName, kindBadge);
 
     headerText.append(titleRow);
+    headerWrap.append(dialogTitle, headerText);
 
     const statusBtn = el('button', `block-detail-status-btn${done ? ' is-completed' : ''}`, done ? 'Completado' : 'Marcar completado');
     statusBtn.type = 'button';
@@ -120,7 +124,7 @@ export function createBlockView({
       renderContent();
       dialog.querySelector('.block-detail-status-btn')?.focus({ preventScroll: true });
     };
-    top.append(headerText, statusBtn);
+    top.append(headerWrap, statusBtn);
 
     // --- Tareas dentro de este bloque ---
     const tasksSec = el('div', 'block-tasks-sec');

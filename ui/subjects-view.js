@@ -196,25 +196,11 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
     dialog.showModal();
   }
 
-  const counts = new Map();
-  for (const t of things) {
-    if (t.struck || !t.subject) continue;
-    if (!counts.has(t.subject)) counts.set(t.subject, { blocks: 0, tasks: 0 });
-    const stats = counts.get(t.subject);
-    if (t.blockId || (!t.day && !t.repeat && t.kind !== 'entrega' && t.kind !== 'examen')) stats.tasks += 1;
-    else if (t.kind !== 'habito') stats.blocks += 1;
-  }
-  const countStats = (s, isHidden) => {
-    const { blocks = 0, tasks = 0 } = counts.get(s.id) || {};
-    const bits = [];
-    if (isHidden && s.active !== false && s.activeUntil) {
-      bits.push(`Finalizó el ${formatShortYmd(s.activeUntil)}`);
-    } else {
-      if (blocks) bits.push(`${blocks} en horario`);
-      if (tasks) bits.push(`${tasks} ${tasks === 1 ? 'tarea' : 'tareas'}`);
-      if (!isHidden && s.activeUntil) bits.push(`Hasta ${formatShortYmd(s.activeUntil)}`);
-    }
-    return bits.length ? bits.join(' · ') : 'Sin sesiones activas';
+  const untilMeta = (s, isHidden) => {
+    if (!s.activeUntil) return '';
+    return isHidden && s.active !== false
+      ? `Finalizó el ${formatShortYmd(s.activeUntil)}`
+      : `Hasta ${formatShortYmd(s.activeUntil)}`;
   };
 
   const makeRow = (s, isHidden) => {
@@ -232,7 +218,8 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
     if (s.short?.[0]) titleLine.append(el('span', 'act-code', s.short[0]));
     body.append(titleLine);
 
-    const meta = el('span', 'act-meta-right', countStats(s, isHidden));
+    const metaText = untilMeta(s, isHidden);
+    const meta = metaText ? el('span', 'act-meta-right', metaText) : null;
 
     const actions = el('div', 'act-actions');
     const edit = el('button', 'task-action act-edit-btn', 'Editar');
@@ -252,7 +239,8 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
     delBtn.onclick = () => onDelete(s);
 
     actions.append(edit, toggleBtn, delBtn);
-    card.append(swatch, body, meta, actions);
+    if (meta) card.append(swatch, body, meta, actions);
+    else card.append(swatch, body, actions);
     return card;
   };
 

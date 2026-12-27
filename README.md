@@ -93,15 +93,20 @@ Kora nace para organizar tu semana sin suscripciones, sin ruido visual y sin dep
 - **App de escritorio (Windows) + PWA móvil instalable**: arranque instantáneo desde caché offline, interfaz adaptada al pulgar, tema oscuro/claro y paletas ámbar o azul.
 - **Local-first con copias automáticas**: tus datos se guardan en local en tu dispositivo con copias diarias automáticas.
 
-### Una forma más directa de organizar tu semana
+### Kora o Notion: ¿cuál encaja mejor contigo?
 
-- **Tu agenda está en tu dispositivo**: consulta y edita bloques, tareas y notas sin depender de una conexión diaria a internet. En móvil, después de la primera carga con internet, la PWA puede abrirse sin conexión.
-- **Menos configuración para empezar**: Día, Semana y Mes, tareas vinculadas al horario, categorías y notas ya están integrados. No tienes que construir un espacio de trabajo o diseñar bases de datos antes de organizarte.
-- **Sincronización bajo tu control**: cada dispositivo funciona por su cuenta; si quieres sincronizar PC y móvil, conectas tu propio proyecto de Supabase. La sincronización sí necesita internet.
-- **Sin cuota de Kora y con código abierto**: puedes usar la aplicación con licencia MIT; no necesitas pagar una suscripción a Kora.
-- **Una agenda enfocada**: Kora reúne horario, tareas y notas en una vista semanal pensada para planificar el tiempo, sin exigir que uses una plataforma completa de documentos y bases de datos.
+| | **Kora** | **Notion** |
+| --- | --- | --- |
+| **Enfoque** | Agenda personal para planificar la semana. | Espacio de trabajo amplio para documentos, wikis, proyectos y bases de datos. |
+| **Organización del tiempo** | Horario integrado en vistas de Día, Semana y Mes, con tareas ligadas a cada bloque. | Puedes organizar tareas en bases de datos y usar Notion Calendar. |
+| **Uso sin conexión** | La agenda se guarda localmente. La app de Windows funciona sin conexión; la PWA móvil queda disponible offline después de su primera carga. | Permite descargar páginas en las apps de escritorio y móvil. La descarga automática de páginas recientes y favoritas está disponible en planes de pago; no hay modo offline en el navegador web. |
+| **Puesta en marcha** | El horario, las tareas, las categorías y las notas ya vienen integrados. | Sus páginas y bases de datos permiten crear espacios de trabajo muy flexibles. |
+| **Datos y sincronización** | Cada dispositivo funciona localmente. Sincronizar PC y móvil es opcional, requiere internet y se configura con tu propio proyecto de Supabase. | Mantiene el espacio de trabajo conectado y sincronizado; su modo offline usa páginas descargadas en cada dispositivo. |
+| **Código y coste** | Código abierto con licencia MIT y sin suscripción de Kora. | Tiene un plan gratuito y planes de pago con funciones adicionales. |
 
-[Notion también ofrece modo sin conexión](https://www.notion.com/help/use-pages-offline) en sus apps de escritorio y móvil. Su documentación explica que las páginas se descargan para usarlas offline; las páginas recientes y favoritas se descargan automáticamente en los planes de pago. Kora está planteada como una agenda local-first: tus datos se guardan en el dispositivo desde el uso normal, y la conexión se reserva para la sincronización opcional.
+**En resumen:** Kora encaja si quieres abrir una agenda semanal lista para usar, que funcione localmente y reúna horario, tareas y notas. Notion encaja si buscas un espacio de trabajo flexible para documentos, wikis, bases de datos y colaboración.
+
+<sub>Fuentes: [modo offline de Notion](https://www.notion.com/help/use-pages-offline) · [producto Notion](https://www.notion.com/product/notion) · [planes de Notion](https://www.notion.com/pricing)</sub>
 
 ---
 

@@ -50,7 +50,6 @@ export function createBlockView({
   const dialog = el('dialog', 'clean-dialog block-detail-dialog');
   dialog.setAttribute('aria-modal', 'true');
   dialog.setAttribute('aria-labelledby', 'blockDetailTitle');
-  dialog.setAttribute('aria-describedby', 'blockDetailWhen');
   dialog.addEventListener('keydown', (e) => e.stopPropagation());
 
   let currentId = null;
@@ -111,14 +110,7 @@ export function createBlockView({
     const kindBadge = el('span', `block-kind-pill ${KIND_INFO.cls}`, KIND_INFO.label);
     titleRow.append(heading, kindBadge);
 
-    const date = currentDay || block.day;
-    const start = block.start == null ? 'Sin hora fija' : D.hhmm(block.start);
-    const end = block.start != null && block.minutes ? ` – ${D.endTimeLabel(block.start + block.minutes)}` : '';
-    const when = el('p', 'block-detail-when', `${date ? `${dateFormat.format(D.fromYmd(date))} · ` : ''}${start}${end}`);
-    when.id = 'blockDetailWhen';
-    headerText.append(titleRow, when);
-    const repeat = repeatDescription(block.repeat);
-    if (repeat) headerText.append(el('p', 'block-detail-repeat', repeat));
+    headerText.append(titleRow);
     if (done) headerText.append(el('span', 'block-detail-status', 'Completado'));
     const closeX = el('button', 'add-dialog-close', '✕');
     closeX.type = 'button';

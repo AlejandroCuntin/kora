@@ -481,14 +481,20 @@
             <details class="sync-setup-details" id="syncSetupDetails">
               <summary>Cómo configurarlo en 2 minutos (Supabase gratis)</summary>
               <ol class="sync-setup-steps">
-                <li>Crea un proyecto gratis en <strong>supabase.com</strong> y copia tu <strong>Project URL</strong> y <strong>anon public key</strong> (Project Settings → API).</li>
-                <li>Abre <strong>SQL Editor</strong> en Supabase, pega este código y pulsa <strong>Run</strong>:</li>
+                <li>Crea un proyecto gratis en <strong>supabase.com</strong> y copia tu <strong>Project URL</strong> y <strong>anon public key</strong> en <em>Project Settings → API</em>.</li>
+                <li>
+                  <span>Abre <strong>SQL Editor</strong> en Supabase, pega este código y pulsa <strong>Run</strong>:</span>
+                  <div class="sync-sql-box">
+                    <div class="sync-sql-header">
+                      <span class="sync-sql-lang">SQL · Tabla kora_sync</span>
+                      <button type="button" class="add-cancel-btn sync-sql-copy" id="copySyncSqlBtn">Copiar SQL</button>
+                    </div>
+                    <pre id="syncSqlSnippet" class="sync-sql-pre"></pre>
+                  </div>
+                </li>
+                <li>Introduce la URL, la Anon Key, tu correo y contraseña arriba. La primera vez pulsa <strong>Crear cuenta</strong>; en tus otros dispositivos pulsa <strong>Conectar y sincronizar</strong>.</li>
               </ol>
-              <div class="sync-sql-box">
-                <pre id="syncSqlSnippet" class="sync-sql-pre"></pre>
-                <button type="button" class="add-cancel-btn sync-sql-copy" id="copySyncSqlBtn">Copiar SQL</button>
-              </div>
-              <p class="settings-item-desc">3. Introduce los mismos datos aquí y en la app del móvil (elige "Crear cuenta" la primera vez y luego "Conectar y sincronizar"). Las credenciales se guardan solo en cada dispositivo, nunca en tus copias de seguridad.</p>
+              <p class="sync-setup-note">Tus credenciales se guardan solo en este dispositivo, nunca en tus copias de seguridad.</p>
             </details>
           </section>
 

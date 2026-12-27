@@ -7,7 +7,7 @@ import { createCalendarIndex } from '../ui/calendar-index.js';
 
 const source = fs.readFileSync(new URL('../ui/app.js', import.meta.url), 'utf8');
 const initStart = source.indexOf('async function init()');
-const load = source.slice(initStart, source.indexOf('  window.renglon.onPrepareClose', initStart)) + '\nreturn data;\n}';
+const load = source.slice(initStart, source.indexOf('  window.kora.onPrepareClose', initStart)) + '\nreturn data;\n}';
 const restoreStart = source.indexOf('async function acceptRestoredData(');
 const restore = source.slice(restoreStart, source.indexOf('\n}', restoreStart) + 2);
 
@@ -17,7 +17,7 @@ function harness(loadData) {
     normalizeSettings, normalizeNotifications,
     createSyncClient: () => ({ isConnected: () => false, syncNow: async () => ({ ok: true }), schedulePush() {} }),
     renderSyncStatus() {},
-    window: { renglon: { load: loadData } },
+    window: { kora: { load: loadData } },
     renderTheme() {}, updateCloseLabel() {}, render() {}, syncSettingsPage: async () => {},
   });
   vm.runInContext(`let data, calendarIndex, lastUndo, lastStampedSnapshot, syncClient;\n${load}\n${restore}`, context);

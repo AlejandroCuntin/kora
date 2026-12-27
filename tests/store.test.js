@@ -7,7 +7,7 @@ import { Store } from '../main/store.js';
 import { normalizeAgenda } from '../main/agenda-data.js';
 import { normalizeSettings } from '../ui/settings.js';
 
-const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'renglon-'));
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'kora-'));
 
 test('la primera vez crea los datos iniciales', () => {
   const s = new Store(tmp());
@@ -34,7 +34,7 @@ test('si el archivo se rompe, recupera la copia de seguridad', () => {
   const saved = s.load();
   saved.things.push({ id: 'real', text: 'Una tarea' });
   s.save(saved);
-  fs.renameSync(path.join(s.backupDir, fs.readdirSync(s.backupDir)[0]), path.join(s.backupDir, 'renglon-2020-01-01.json'));
+  fs.renameSync(path.join(s.backupDir, fs.readdirSync(s.backupDir)[0]), path.join(s.backupDir, 'kora-2020-01-01.json'));
   s.backupBeforeImport();
   fs.writeFileSync(s.file, '{roto');
   const d = new Store(dir).load();
@@ -55,8 +55,8 @@ test('salta una copia más reciente dañada y conserva las copias originales', (
   const store = new Store(dir);
   const data = store.load();
   data.things.push({ id: 'prev', text: 'Tarea anterior' });
-  fs.writeFileSync(path.join(store.backupDir, 'renglon-2020-01-01.json'), JSON.stringify(data));
-  const newest = path.join(store.backupDir, 'renglon-9999-01-01.json');
+  fs.writeFileSync(path.join(store.backupDir, 'kora-2020-01-01.json'), JSON.stringify(data));
+  const newest = path.join(store.backupDir, 'kora-9999-01-01.json');
   fs.writeFileSync(newest, '{dañada');
   for (const file of fs.readdirSync(store.backupDir)) {
     if (!file.includes('2020') && !file.includes('9999')) fs.unlinkSync(path.join(store.backupDir, file));

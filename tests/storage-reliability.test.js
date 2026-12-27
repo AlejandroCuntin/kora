@@ -65,7 +65,7 @@ test('guardar durante la misma hora actualiza la copia diaria sin volver a enume
   const scan = t.mock.method(store, 'backupFiles');
   await store.update((data) => ({ ...data, marker: 'último' }));
   assert.equal(scan.mock.callCount(), 0);
-  const daily = fs.readdirSync(store.backupDir).find((name) => /^renglon-\d{4}-\d{2}-\d{2}\.json$/.test(name));
+  const daily = fs.readdirSync(store.backupDir).find((name) => /^kora-\d{4}-\d{2}-\d{2}\.json$/.test(name));
   assert.equal(JSON.parse(fs.readFileSync(path.join(store.backupDir, daily), 'utf8')).marker, 'último');
 });
 

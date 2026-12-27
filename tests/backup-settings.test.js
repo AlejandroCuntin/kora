@@ -22,7 +22,7 @@ function setup(t, api) {
     return nodes.get(selector);
   };
   const originals = Object.fromEntries(['window', 'document', 'Option'].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
-  globalThis.window = { renglon: { backup: api } };
+  globalThis.window = { kora: { backup: api } };
   globalThis.document = { querySelector: node };
   globalThis.Option = class { constructor(text, value) { this.text = text; this.value = value; } };
   t.after(() => {

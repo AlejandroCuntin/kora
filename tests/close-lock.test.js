@@ -6,7 +6,7 @@ import vm from 'node:vm';
 test('una respuesta de cierre caducada no desbloquea el siguiente intento', async () => {
   const source = fs.readFileSync(new URL('../ui/app.js', import.meta.url), 'utf8');
   const locks = source.slice(source.indexOf('let agendaOperation ='), source.indexOf("document.addEventListener('keydown'"));
-  const registration = source.slice(source.indexOf('  window.renglon.onPrepareClose('), source.indexOf("  $('#retrySave').onclick"));
+  const registration = source.slice(source.indexOf('  window.kora.onPrepareClose('), source.indexOf("  $('#retrySave').onclick"));
   const pending = [];
   let prepare;
   let cancel;
@@ -15,7 +15,7 @@ test('una respuesta de cierre caducada no desbloquea el siguiente intento', asyn
     document,
     flushNoteSave() {},
     syncClient: null,
-    window: { renglon: {
+    window: { kora: {
       onPrepareClose: (callback) => { prepare = callback; },
       onCloseCanceled: (callback) => { cancel = callback; },
     } },

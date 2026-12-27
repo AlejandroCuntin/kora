@@ -16,11 +16,11 @@ test('guardados en cola conservan cambios independientes y una copia diaria reci
   ]);
   assert.equal(store.load().things.length, 1);
   assert.equal(store.load().settings.name, 'Nombre');
-  const daily = store.listBackups().find(({ name }) => /^renglon-\d{4}-\d{2}-\d{2}\.json$/.test(name));
+  const daily = store.listBackups().find(({ name }) => /^kora-\d{4}-\d{2}-\d{2}\.json$/.test(name));
   assert.equal(store.readBackup(daily.name).settings.name, 'Nombre');
   const manual = await store.createBackup();
   assert.equal(store.readBackup(manual).things.length, 1);
-  assert.throws(() => store.readBackup('../renglon.json'));
+  assert.throws(() => store.readBackup('../kora.json'));
 });
 
 test('una escritura fallida no bloquea la cola ni reemplaza la agenda anterior', async (t) => {

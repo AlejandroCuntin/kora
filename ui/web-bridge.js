@@ -87,7 +87,7 @@ function normalizeParsedWebData(parsed, isPhone) {
   };
 }
 
-export function createWebRenglonBridge(storage, { isPhone = false, idb = (typeof indexedDB !== 'undefined' ? indexedDB : null) } = {}) {
+export function createWebKoraBridge(storage, { isPhone = false, idb = (typeof indexedDB !== 'undefined' ? indexedDB : null) } = {}) {
   let memoryCache = null;
 
   const readLocalSync = () => {
@@ -201,14 +201,14 @@ export function createWebRenglonBridge(storage, { isPhone = false, idb = (typeof
 
 export function ensureWebBridge() {
   if (typeof window === 'undefined') return false;
-  if (window.renglon) {
+  if (window.kora) {
     document.documentElement.dataset.env = 'desktop';
     return false;
   }
 
   document.documentElement.dataset.env = 'web';
   const isPhone = window.innerWidth <= 768;
-  window.renglon = createWebRenglonBridge(window.localStorage, { isPhone });
+  window.kora = createWebKoraBridge(window.localStorage, { isPhone });
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     const hadController = Boolean(navigator.serviceWorker.controller);

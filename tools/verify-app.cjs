@@ -8,7 +8,7 @@ const root = path.join(__dirname, '..');
 const tempRoot = path.join(process.env.LOCALAPPDATA || require('node:os').tmpdir(), 'Temp', 'opencode');
 fs.mkdirSync(tempRoot, { recursive: true });
 const dir = fs.mkdtempSync(path.join(tempRoot, 'kora-verify-'));
-process.env.RENGLON_DATA_DIR = dir;
+process.env.KORA_DATA_DIR = dir;
 app.setName(`Kora-verificacion-${process.pid}`);
 app.setPath('userData', dir);
 app.setPath('sessionData', dir);
@@ -28,7 +28,7 @@ const things = Array.from({ length: benchmark ? count : 1 }, (_, index) => {
     blockId: index % 5 === 1 ? `test-${index - 1}` : null,
   };
 });
-fs.writeFileSync(path.join(dir, 'renglon.json'), JSON.stringify({
+fs.writeFileSync(path.join(dir, 'kora.json'), JSON.stringify({
   version: 1, settings: { dayStart: 480, dayEnd: 1440, fullscreenOnStart: false, openingReminder: false },
   notificationSettings: { autoStart: false, appointmentLeadMinutes: -1 }, subjects: [], things,
 }));
@@ -129,7 +129,7 @@ app.on('browser-window-created', (_event, win) => {
         add.querySelector('form').requestSubmit();
         await saved();
         await wait(() => !add.open);
-        assert((await window.renglon.load()).things.length === 2, 'No se creó el bloque');
+        assert((await window.kora.load()).things.length === 2, 'No se creó el bloque');
         click('#newBlockBtn');
         console.info('__VERIFY_ESCAPE__');
         await wait(() => !add.open);
@@ -139,12 +139,12 @@ app.on('browser-window-created', (_event, win) => {
         for (const [id, theme] of [['themeLight', 'light'], ['themeDark', 'dark'], ['themeSystem', 'system']]) {
           click(`#${id}`);
           await saved();
-          assert((await window.renglon.load()).settings.theme === theme, `Tema ${theme} no guardado`);
+          assert((await window.kora.load()).settings.theme === theme, `Tema ${theme} no guardado`);
         }
         click('#paletteBlue'); await saved();
         click('[data-font-px="19"]'); await saved();
         click('#resetAppearance'); await saved();
-        assert((await window.renglon.load()).settings.fontPx === 15, 'Apariencia no restablecida');
+        assert((await window.kora.load()).settings.fontPx === 15, 'Apariencia no restablecida');
         checks.push('Temas, paleta, tamaño y restablecimiento');
         change('#setCloseAction', 'quit'); await saved();
         change('#setCloseAction', 'tray'); await saved();
@@ -154,11 +154,11 @@ app.on('browser-window-created', (_event, win) => {
         change('#setDayStart', '420'); await saved();
         change('#setDayEnd', '1320'); await saved();
         change('#setDayStart', '1320');
-        assert((await window.renglon.load()).settings.dayStart === 420, 'Aceptó un intervalo inválido');
+        assert((await window.kora.load()).settings.dayStart === 420, 'Aceptó un intervalo inválido');
         click('[data-default-view="month"]'); await saved();
         click('[data-default-view="week"]'); await saved();
         change('#setOpeningFrequency', 'once'); await saved();
-        assert((await window.renglon.load()).settings.openingFrequency === 'once', 'Frecuencia inicial no guardada');
+        assert((await window.kora.load()).settings.openingFrequency === 'once', 'Frecuencia inicial no guardada');
         change('#setOpeningFrequency', 'never'); await saved();
         for (const id of ['setOpeningSound', 'setFullscreenOnStart']) {
           change(`#${id}`, false); await saved();
@@ -173,25 +173,25 @@ app.on('browser-window-created', (_event, win) => {
         click('[data-tab="settings"]');
         checks.push('Semana y mes con cinco días visibles');
         change('#setMorningSummary', true);
-        await wait(async () => (await window.renglon.settings.getNotification()).morningSummary);
+        await wait(async () => (await window.kora.settings.getNotification()).morningSummary);
         // Resumen diario se dispara a los 4 min sin #setSummaryTime
         // (resumen usa summaryReady)
         change('#setQuiet', true);
-        await wait(async () => (await window.renglon.settings.getNotification()).quietEnabled);
+        await wait(async () => (await window.kora.settings.getNotification()).quietEnabled);
         change('#setNotificationSound', false);
-        await wait(async () => (await window.renglon.settings.getNotification()).sound === false);
+        await wait(async () => (await window.kora.settings.getNotification()).sound === false);
         change('#setQuietStart', '23:00');
-        await wait(async () => (await window.renglon.settings.getNotification()).quietStart === 1380);
+        await wait(async () => (await window.kora.settings.getNotification()).quietStart === 1380);
         change('#setQuietEnd', '07:30');
-        await wait(async () => (await window.renglon.settings.getNotification()).quietEnd === 450);
+        await wait(async () => (await window.kora.settings.getNotification()).quietEnd === 450);
         change('#setLead', '30');
-        await wait(async () => (await window.renglon.settings.getNotification()).appointmentLeadMinutes === 30);
+        await wait(async () => (await window.kora.settings.getNotification()).appointmentLeadMinutes === 30);
         await $('#testNotification').onclick();
         checks.push($('#toastText').textContent);
         checks.push('Resumen, silencio y sonido persistidos');
         click('#createBackup');
         await wait(() => !$('#createBackup').disabled);
-        assert((await window.renglon.backup.list()).copies.some((copy) => copy.name.includes('-manual-')), 'Falta copia manual');
+        assert((await window.kora.backup.list()).copies.some((copy) => copy.name.includes('-manual-')), 'Falta copia manual');
         click('#showBackups');
         await wait(() => !$('#restoreBackup').disabled);
         assert($('#backupPreview').textContent.includes('2 elementos'), 'Vista previa incorrecta');
@@ -201,7 +201,7 @@ app.on('browser-window-created', (_event, win) => {
         checks.push('Crear, previsualizar y restaurar copia');
         await $('#exportDataBtn').onclick();
         await $('#importDataBtn').onclick();
-        assert((await window.renglon.load()).things.length === 2, 'Importación perdió datos');
+        assert((await window.kora.load()).things.length === 2, 'Importación perdió datos');
         checks.push('Exportar e importar agenda');
         click('[data-tab="schedule"]');
         click('[data-range="day"]');
@@ -214,22 +214,22 @@ app.on('browser-window-created', (_event, win) => {
         click('[data-tab="settings"]');
         click('#clearCompletedBtn');
         await $('#confirmOk').onclick();
-        assert((await window.renglon.load()).things.length === 1, 'No se limpiaron las completadas');
-        assert((await window.renglon.backup.list()).copies.some((copy) => copy.name.includes('-antes-de-limpiar-')), 'Limpieza sin copia');
+        assert((await window.kora.load()).things.length === 1, 'No se limpiaron las completadas');
+        assert((await window.kora.backup.list()).copies.some((copy) => copy.name.includes('-antes-de-limpiar-')), 'Limpieza sin copia');
         click('#undoBtn');
         await saved();
-        assert((await window.renglon.load()).things.length === 2, 'No se deshizo la limpieza');
+        assert((await window.kora.load()).things.length === 2, 'No se deshizo la limpieza');
         checks.push('Limpieza protegida y deshacer conservan los bloques');
         await $('#exportDiagnostics').onclick();
         click('#resetSettings');
         await $('#confirmOk').onclick();
-        assert((await window.renglon.load()).things.length === 2, 'Restablecer eliminó bloques');
-        assert((await window.renglon.load()).settings.defaultMinutes === 60, 'Preferencias no restablecidas');
+        assert((await window.kora.load()).things.length === 2, 'Restablecer eliminó bloques');
+        assert((await window.kora.load()).settings.defaultMinutes === 60, 'Preferencias no restablecidas');
         checks.push('Diagnóstico y restablecimiento sin pérdida de agenda');
         change('#setFullscreenOnStart', false); await saved();
         click('[data-tab="schedule"]');
         click('[data-range="day"]');
-        const created = (await window.renglon.load()).things.find((item) => item.id !== 'test-0');
+        const created = (await window.kora.load()).things.find((item) => item.id !== 'test-0');
         const card = () => document.querySelector('#page .thing[data-id="' + created.id + '"]');
         // La ventana de la prueba puede estar ocluida: rAF no es fiable aquí.
         const frame = () => new Promise((resolve) => setTimeout(resolve, 100));
@@ -242,7 +242,7 @@ app.on('browser-window-created', (_event, win) => {
         await frame();
         let rect = card().getBoundingClientRect();
         let track = card().closest('.track').getBoundingClientRect();
-        const settings = (await window.renglon.load()).settings;
+        const settings = (await window.kora.load()).settings;
         const span = settings.dayEnd - settings.dayStart;
         const x = rect.left + rect.width / 2;
         const y = rect.top + 10;
@@ -253,8 +253,8 @@ app.on('browser-window-created', (_event, win) => {
           mouse('mouseMove', x, y + delta / 2),
           mouse('mouseUp', x, y + delta),
         ]);
-        await wait(async () => (await window.renglon.load()).things.find((item) => item.id === created.id).start === created.start + 60);
-        assert((await window.renglon.load()).things.find((item) => item.id === created.id).minutes === created.minutes, 'Arrastrar cambió la duración');
+        await wait(async () => (await window.kora.load()).things.find((item) => item.id === created.id).start === created.start + 60);
+        assert((await window.kora.load()).things.find((item) => item.id === created.id).minutes === created.minutes, 'Arrastrar cambió la duración');
         checks.push('Arrastre nativo guarda la coordenada final de pointerup y conserva duración');
         card().scrollIntoView({ block: 'center' });
         await frame();
@@ -269,8 +269,8 @@ app.on('browser-window-created', (_event, win) => {
           mouse('mouseMove', resizeX, targetY),
           mouse('mouseUp', resizeX, targetY),
         ]);
-        await wait(async () => (await window.renglon.load()).things.find((item) => item.id === created.id).minutes === created.minutes + 30);
-        assert((await window.renglon.load()).things.find((item) => item.id === created.id).start === created.start + 60, 'Redimensionar cambió el inicio');
+        await wait(async () => (await window.kora.load()).things.find((item) => item.id === created.id).minutes === created.minutes + 30);
+        assert((await window.kora.load()).things.find((item) => item.id === created.id).start === created.start + 60, 'Redimensionar cambió el inicio');
         checks.push('Redimensionado nativo guarda duración y conserva inicio');
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true, bubbles: true }));
         await wait(() => $('#searchDialog').open);
@@ -292,7 +292,7 @@ app.on('browser-window-created', (_event, win) => {
         $('.block-subadd input').value = taskText;
         $('.block-subadd').requestSubmit();
         await saved();
-        const child = (await window.renglon.load()).things.find((item) => item.text === taskText);
+        const child = (await window.kora.load()).things.find((item) => item.text === taskText);
         assert(child?.day === created.day && child.blockId === 'test-0', 'Subtarea no quedó ligada a la aparición');
         click('.block-detail-dialog .block-action-close');
         for (const mode of ['day', 'week', 'month']) {
@@ -311,7 +311,7 @@ app.on('browser-window-created', (_event, win) => {
         for (let i = 0; i < 7; i++) click('#prev');
         click('#undoBtn');
         await saved();
-        assert((await window.renglon.load()).things.length === 2, 'Deshacer no retiró la subtarea');
+        assert((await window.kora.load()).things.length === 2, 'Deshacer no retiró la subtarea');
         checks.push('Subtarea por aparición en día, semana y mes; siguiente repetición sin subtarea');
         click('[data-tab="settings"]');
         return { readyMs, checks };
@@ -421,7 +421,7 @@ app.on('browser-window-created', (_event, win) => {
         win.close();
         console.log('Esperando cierre a bandeja…');
         await hidden;
-        const disk = JSON.parse(fs.readFileSync(path.join(dir, 'renglon.json'), 'utf8'));
+        const disk = JSON.parse(fs.readFileSync(path.join(dir, 'kora.json'), 'utf8'));
         if (disk.settings.name !== 'Guardado antes de cerrar') throw new Error('El cierre perdió el cambio aplazado');
         report.checks.push('Cerrar vacía el guardado aplazado antes de ocultar');
         const reopenStart = performance.now();
@@ -441,7 +441,7 @@ app.on('browser-window-created', (_event, win) => {
           app.emit('activate');
           const next = await recreated;
           console.log('Ventana recreada.');
-          const restored = await next.webContents.executeJavaScript('window.renglon.load()');
+          const restored = await next.webContents.executeJavaScript('window.kora.load()');
           if (restored.settings.name !== 'Guardado antes de cerrar' || restored.things.length !== 2) throw new Error('La reapertura perdió datos');
           report.checks.push('Ventana liberada tras 60 segundos y recreada conservando datos');
         }

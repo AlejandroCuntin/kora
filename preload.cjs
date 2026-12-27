@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('renglon', {
+contextBridge.exposeInMainWorld('kora', {
   load: () => ipcRenderer.invoke('data:load'),
   system: {
     info: () => ipcRenderer.invoke('system:info'),

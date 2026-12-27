@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createWebRenglonBridge } from '../ui/web-bridge.js';
+import { createWebKoraBridge } from '../ui/web-bridge.js';
 
 function memoryStorage() {
   const map = new Map();
@@ -10,9 +10,9 @@ function memoryStorage() {
   };
 }
 
-test('createWebRenglonBridge carga valores por defecto de móvil y persiste cambios en storage', async () => {
+test('createWebKoraBridge carga valores por defecto de móvil y persiste cambios en storage', async () => {
   const storage = memoryStorage();
-  const bridge = createWebRenglonBridge(storage, { isPhone: true });
+  const bridge = createWebKoraBridge(storage, { isPhone: true });
   assert.equal(bridge.isWeb, true);
 
   const initial = await bridge.load();
@@ -27,9 +27,9 @@ test('createWebRenglonBridge carga valores por defecto de móvil y persiste camb
   assert.equal(reloaded.notes[0].title, 'Películas');
 });
 
-test('createWebRenglonBridge restablece ajustes y actualiza preferencias de notificación', async () => {
+test('createWebKoraBridge restablece ajustes y actualiza preferencias de notificación', async () => {
   const storage = memoryStorage();
-  const bridge = createWebRenglonBridge(storage, { isPhone: true });
+  const bridge = createWebKoraBridge(storage, { isPhone: true });
   const data = await bridge.load();
   data.settings.palette = 'blue';
   await bridge.save(data);
@@ -45,9 +45,9 @@ test('createWebRenglonBridge restablece ajustes y actualiza preferencias de noti
   assert.equal(readBack.appointmentLeadMinutes, 10);
 });
 
-test('createWebRenglonBridge dispara onOpening una sola vez tras ready()', async () => {
+test('createWebKoraBridge dispara onOpening una sola vez tras ready()', async () => {
   const storage = memoryStorage();
-  const bridge = createWebRenglonBridge(storage, { isPhone: true });
+  const bridge = createWebKoraBridge(storage, { isPhone: true });
   let count = 0;
   bridge.notifications.onOpening(() => { count += 1; });
   bridge.notifications.ready();
@@ -56,14 +56,14 @@ test('createWebRenglonBridge dispara onOpening una sola vez tras ready()', async
   assert.equal(count, 1);
 });
 
-test('createWebRenglonBridge migra datos guardados bajo la clave heredada sin perderlos', async () => {
+test('createWebKoraBridge migra datos guardados bajo la clave heredada sin perderlos', async () => {
   const map = new Map([['entrehora:web:data:v1', JSON.stringify({ notes: [{ id: 'n1', title: 'Guardada', content: 'ok' }] })]]);
   const storage = {
     getItem: (k) => (map.has(k) ? map.get(k) : null),
     setItem: (k, v) => map.set(k, String(v)),
     removeItem: (k) => map.delete(k),
   };
-  const bridge = createWebRenglonBridge(storage, { isPhone: true });
+  const bridge = createWebKoraBridge(storage, { isPhone: true });
   const loaded = await bridge.load();
   assert.equal(loaded.notes.length, 1);
   assert.equal(loaded.notes[0].title, 'Guardada');

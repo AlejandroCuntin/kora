@@ -1,7 +1,7 @@
 export async function setupHelpSettings(toast) {
   const $ = (selector) => document.querySelector(selector);
   try {
-    const info = await window.renglon.system.info();
+    const info = await window.kora.system.info();
     if ($('#appVersion')) $('#appVersion').textContent = `Kora ${info.version}`;
     if ($('#dataLocation')) $('#dataLocation').textContent = info.folder;
     if ($('#setAutoStart')) $('#setAutoStart').disabled = !info.loginAvailable;
@@ -15,7 +15,7 @@ export async function setupHelpSettings(toast) {
   if (exportBtn) {
     exportBtn.onclick = async () => {
       exportBtn.disabled = true;
-      try { if (await window.renglon.system.diagnostics()) toast('Diagnóstico exportado.'); }
+      try { if (await window.kora.system.diagnostics()) toast('Diagnóstico exportado.'); }
       catch { toast('No se pudo exportar el diagnóstico.'); }
       finally { exportBtn.disabled = false; }
     };

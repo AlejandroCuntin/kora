@@ -230,7 +230,7 @@ function updateCloseLabel() {
 
 const persistence = createPersistence({
   getData: () => data,
-  write: (snapshot) => window.renglon.save(snapshot),
+  write: (snapshot) => window.kora.save(snapshot),
   onStatus: (status) => {
     $('#saveStatus').textContent = { saving: 'Guardando…', saved: 'Cambios guardados', error: 'No se pudo guardar. Tus cambios siguen en esta ventana.' }[status];
     $('#retrySave').hidden = status !== 'error';
@@ -371,7 +371,7 @@ function wireSyncSettings() {
 // arranque
 // ======================================================================
 async function init() {
-  data = await window.renglon.load();
+  data = await window.kora.load();
   data.settings = normalizeSettings(data.settings);
   data.notificationSettings = normalizeNotifications(data.notificationSettings);
   lastStampedSnapshot = structuredClone(data);
@@ -393,7 +393,7 @@ async function init() {
     },
     onStatus: (st) => renderSyncStatus(st),
   });
-  window.renglon.onPrepareClose(async () => {
+  window.kora.onPrepareClose(async () => {
     closeUnlock ||= lockInterface();
     const unlock = closeUnlock;
     const release = () => { if (closeUnlock === unlock) releaseCloseLock(); };
@@ -411,7 +411,7 @@ async function init() {
       return saved;
     } catch { release(); return false; }
   });
-  window.renglon.onCloseCanceled(releaseCloseLock);
+  window.kora.onCloseCanceled(releaseCloseLock);
   $('#retrySave').onclick = () => persistence.flush();
   $('#retryGlobalSave').onclick = () => persistence.flush();
   lastToday = todayStr();
@@ -522,7 +522,7 @@ async function init() {
   switchTab('schedule');
   render();
   scrollToCurrentHour();
-  window.renglon.win?.onReset?.(() => {
+  window.kora.win?.onReset?.(() => {
     releaseCloseLock();
     clearTimeout(openingReminderTimer);
     for (const d of document.querySelectorAll('dialog[open]')) {
@@ -544,14 +544,14 @@ async function init() {
     scrollToCurrentHour();
     primeLaunchSplash();
   });
-  window.renglon.notifications.onOpen((target) => {
+  window.kora.notifications.onOpen((target) => {
     clearTimeout(openingReminderTimer);
     openReminder(target);
   });
-  window.renglon.notifications.onOpening(async () => {
+  window.kora.notifications.onOpening(async () => {
     if (Date.now() - launchSplashStartedAt > 1500) playLaunchSplash();
     if (activeTab === 'schedule') scrollToCurrentHour();
-    if (window.renglon.isWeb && syncClient?.isConnected()) {
+    if (window.kora.isWeb && syncClient?.isConnected()) {
       await Promise.race([
         syncClient.syncNow().catch(() => {}),
         new Promise((resolve) => setTimeout(resolve, 1800)),
@@ -559,7 +559,7 @@ async function init() {
     }
     showOpeningReminder();
   });
-  window.renglon.notifications.ready();
+  window.kora.notifications.ready();
   scheduleTick();
   let lastHiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
@@ -568,7 +568,7 @@ async function init() {
       clearTimeout(tickTimer);
       tickTimer = null;
     } else {
-      if (window.renglon.isWeb && lastHiddenAt && Date.now() - lastHiddenAt >= 1500) {
+      if (window.kora.isWeb && lastHiddenAt && Date.now() - lastHiddenAt >= 1500) {
         playLaunchSplash();
         showOpeningReminder();
       }
@@ -782,7 +782,7 @@ async function syncSettingsPage() {
   $('#notificationStatus').textContent = 'Consultando avisos…';
   $('#retryNotifications').hidden = true;
   try {
-    const ns = normalizeNotifications(await window.renglon.settings.getNotification());
+    const ns = normalizeNotifications(await window.kora.settings.getNotification());
     data.notificationSettings = ns;
     $('#setLead').value = String(ns.appointmentLeadMinutes ?? 15);
     $('#setMorningSummary').checked = Boolean(ns.morningSummary);
@@ -2498,17 +2498,17 @@ function wire() {
     document.documentElement.dataset.fullscreen = isFs ? 'true' : 'false';
     if (fsControls) fsControls.hidden = !isFs;
   };
-  if (window.renglon?.win) {
-    void window.renglon.win.isFullscreen().then(syncFs);
-    window.renglon.win.onFullscreenChange(syncFs);
-    $('#winMinBtn')?.addEventListener('click', () => window.renglon.win.minimize());
-    $('#winFsBtn')?.addEventListener('click', () => window.renglon.win.toggleFullscreen());
-    $('#winCloseBtn')?.addEventListener('click', () => window.renglon.win.close());
+  if (window.kora?.win) {
+    void window.kora.win.isFullscreen().then(syncFs);
+    window.kora.win.onFullscreenChange(syncFs);
+    $('#winMinBtn')?.addEventListener('click', () => window.kora.win.minimize());
+    $('#winFsBtn')?.addEventListener('click', () => window.kora.win.toggleFullscreen());
+    $('#winCloseBtn')?.addEventListener('click', () => window.kora.win.close());
     $('#winTitlebar')?.addEventListener('dblclick', async () => {
-      if (await window.renglon.win.isFullscreen()) window.renglon.win.toggleFullscreen();
+      if (await window.kora.win.isFullscreen()) window.kora.win.toggleFullscreen();
     });
     const titlebar = $('#winTitlebar');
-    if (titlebar && window.renglon.win.startFullscreenDrag) {
+    if (titlebar && window.kora.win.startFullscreenDrag) {
       titlebar.addEventListener('mousedown', (ev) => {
         if (ev.button !== 0) return;
         if (document.documentElement.dataset.fullscreen !== 'true') return;
@@ -2525,7 +2525,7 @@ function wire() {
           window.removeEventListener('mousemove', onMove, true);
           window.removeEventListener('mouseup', finish, true);
           window.removeEventListener('pointerup', finish, true);
-          if (started) window.renglon.win.endFullscreenDrag();
+          if (started) window.kora.win.endFullscreenDrag();
         };
         const onMove = (moveEv) => {
           if (ended) return;
@@ -2535,7 +2535,7 @@ function wire() {
           }
           if (!started && Math.hypot(moveEv.screenX - startX, moveEv.screenY - startY) >= 4) {
             started = true;
-            void window.renglon.win.startFullscreenDrag();
+            void window.kora.win.startFullscreenDrag();
           }
         };
         window.addEventListener('mousemove', onMove, true);
@@ -2610,7 +2610,7 @@ function wire() {
     if (e.key === 'F11') {
       if (!shortcutOn('fullscreen')) return;
       e.preventDefault();
-      window.renglon?.win?.toggleFullscreen();
+      window.kora?.win?.toggleFullscreen();
       return;
     }
     if ($('#openingReminder')?.open || document.querySelector('dialog[open]')) return;
@@ -2800,7 +2800,7 @@ function wire() {
 
   const updateNotifications = async (patch, message) => {
     try {
-      data.notificationSettings = normalizeNotifications(await window.renglon.settings.updateNotification(patch));
+      data.notificationSettings = normalizeNotifications(await window.kora.settings.updateNotification(patch));
       await syncSettingsPage();
       if (message) toast(message);
     } catch {
@@ -2834,7 +2834,7 @@ function wire() {
   $('#testNotification').onclick = async () => {
     const button = $('#testNotification');
     button.disabled = true;
-    try { toast(await window.renglon.notifications.test() ? 'Prueba enviada a Windows.' : 'Windows no pudo mostrar la prueba. Revisa sus ajustes de notificaciones.'); }
+    try { toast(await window.kora.notifications.test() ? 'Prueba enviada a Windows.' : 'Windows no pudo mostrar la prueba. Revisa sus ajustes de notificaciones.'); }
     catch { toast('No se pudo enviar la prueba.'); }
     finally { button.disabled = false; }
   };
@@ -2906,7 +2906,7 @@ function wire() {
       label: 'Limpiar',
       onConfirm: () => withAgendaLock(async () => {
         if (!await persistence.flush()) throw new Error('Guardado pendiente');
-        await window.renglon.backup.create('antes-de-limpiar');
+        await window.kora.backup.create('antes-de-limpiar');
         const saved = await performUndoable(`${doneCount} completadas limpiadas`, () => {
           const removed = new Set(data.things.filter((t) => t.struck).map((t) => t.id));
           data.things = data.things.filter((t) => !removed.has(t.id));
@@ -2927,7 +2927,7 @@ function wire() {
     label: 'Restablecer ajustes',
     onConfirm: () => withAgendaLock(async () => {
       if (!await persistence.flush()) throw new Error('Guardado pendiente');
-      await acceptRestoredData(await window.renglon.settings.reset());
+      await acceptRestoredData(await window.kora.settings.reset());
       toast('Ajustes restablecidos. Tu agenda se ha conservado.');
     }),
   });
@@ -2935,7 +2935,7 @@ function wire() {
   if (exportDataBtn) exportDataBtn.onclick = async () => {
     try {
       if (!await persistence.flush()) return;
-      const res = await window.renglon.backup.exportFile();
+      const res = await window.kora.backup.exportFile();
       if (res?.ok) toast('Copia exportada correctamente.');
     } catch { toast('No se pudo exportar la copia.'); }
   };
@@ -2946,7 +2946,7 @@ function wire() {
     try {
       await withAgendaLock(async () => {
         if (!await persistence.flush()) return;
-        const res = await window.renglon.backup.importFile();
+        const res = await window.kora.backup.importFile();
         if (res?.error) { toast(res.error); return; }
         if (res?.ok && res.data) {
           await acceptRestoredData(res.data);

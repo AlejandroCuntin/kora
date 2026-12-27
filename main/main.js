@@ -28,14 +28,41 @@ const ROOT = path.join(__dirname, '..');
 const BRAND = path.join(ROOT, 'assets', 'identidad', 'kora');
 const ICON = path.join(BRAND, 'kora.png');
 const WINDOWS_ICON = path.join(BRAND, 'kora.ico');
-const SCREENSHOT = process.env.RENGLON_SCREENSHOT;
-const LOGIN_ARG = '--renglon-login';
+const SCREENSHOT = process.env.KORA_SCREENSHOT || process.env.RENGLON_SCREENSHOT;
+const LOGIN_ARG = '--kora-login';
+const DATA_DIR_OVERRIDE = process.env.KORA_DATA_DIR || process.env.RENGLON_DATA_DIR;
 const HAS_PACKAGED_APP = fs.existsSync(path.join(path.dirname(process.execPath), 'resources', 'app.asar'))
   || fs.existsSync(path.join(path.dirname(process.execPath), 'resources', 'app', 'package.json'));
-const LOGIN_AVAILABLE = process.platform === 'win32' && !process.env.RENGLON_DATA_DIR && !SCREENSHOT;
+const LOGIN_AVAILABLE = process.platform === 'win32' && !DATA_DIR_OVERRIDE && !SCREENSHOT;
 const HIDDEN_RELEASE_MS = 60_000;
 
-app.setPath('userData', process.env.RENGLON_DATA_DIR || path.join(app.getPath('appData'), 'Renglón'));
+const KORA_USER_DATA = DATA_DIR_OVERRIDE || path.join(app.getPath('appData'), 'Kora');
+
+function migrateLegacyUserData(targetDir) {
+  if (DATA_DIR_OVERRIDE) return;
+  try {
+    const targetFile = path.join(targetDir, 'kora.json');
+    if (fs.existsSync(targetFile)) return;
+    const legacyDir = path.join(app.getPath('appData'), 'Renglón');
+    const legacyFile = path.join(legacyDir, 'renglon.json');
+    if (!fs.existsSync(legacyFile)) return;
+    fs.mkdirSync(targetDir, { recursive: true });
+    fs.copyFileSync(legacyFile, targetFile);
+    for (const extra of ['window-state.json', 'notificaciones.json']) {
+      const src = path.join(legacyDir, extra);
+      const dst = path.join(targetDir, extra);
+      if (fs.existsSync(src) && !fs.existsSync(dst)) fs.copyFileSync(src, dst);
+    }
+    const legacyBackups = path.join(legacyDir, 'copias');
+    const targetBackups = path.join(targetDir, 'copias');
+    if (fs.existsSync(legacyBackups) && !fs.existsSync(targetBackups)) {
+      fs.cpSync(legacyBackups, targetBackups, { recursive: true, force: false });
+    }
+  } catch {}
+}
+
+migrateLegacyUserData(KORA_USER_DATA);
+app.setPath('userData', KORA_USER_DATA);
 app.setName('Kora');
 
 let win = null;
@@ -319,8 +346,8 @@ if (!app.requestSingleInstanceLock()) {
       return;
     }
 
-    // Si arranca oculta con Windows (--renglon-login), NO creamos BrowserWindow para no gastar RAM de Chromium/GPU.
-    if (!process.argv.includes(LOGIN_ARG)) {
+    // Si arranca oculta con Windows (--kora-login), NO creamos BrowserWindow para no gastar RAM de Chromium/GPU.
+    if (!process.argv.includes(LOGIN_ARG) && !process.argv.includes('--renglon-login')) {
       createWindow({ show: true });
       if (store.recoveryFailed || store.recoveredFrom) {
         void dialog.showMessageBox(win, {
@@ -383,7 +410,7 @@ function setAutoStart(openAtLogin, requested = false) {
   const launch = { path: process.execPath, args };
   try {
     // Limpia entradas antiguas con nombre personalizado para evitar duplicados en HKCU\...\Run.
-    for (const legacy of ['Renglon', 'Entrehora']) {
+    for (const legacy of ['Renglón', 'Renglon', 'Entrehora']) {
       try { app.setLoginItemSettings({ name: legacy, openAtLogin: false }); } catch {}
     }
     if (requested || app.getLoginItemSettings(launch).openAtLogin !== openAtLogin) {

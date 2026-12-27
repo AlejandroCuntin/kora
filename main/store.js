@@ -1,4 +1,4 @@
-// Guarda todo en un único renglon.json + una copia de seguridad diaria, con caché en memoria.
+// Guarda todo en un único kora.json + una copia de seguridad diaria, con caché en memoria.
 import fs from 'node:fs';
 import path from 'node:path';
 import { seed } from './seed.js';
@@ -12,7 +12,8 @@ const today = () => {
 export class Store {
   constructor(dir) {
     this.dir = dir;
-    this.file = path.join(dir, 'renglon.json');
+    this.file = path.join(dir, 'kora.json');
+    this.legacyFile = path.join(dir, 'renglon.json');
     this.backupDir = path.join(dir, 'copias');
     this._data = null;
     this._mtimeMs = -1;
@@ -43,6 +44,9 @@ export class Store {
       } catch {}
     }
     try {
+      if (!fs.existsSync(this.file) && fs.existsSync(this.legacyFile)) {
+        try { fs.copyFileSync(this.legacyFile, this.file); } catch {}
+      }
       const parsed = normalizeAgenda(JSON.parse(fs.readFileSync(this.file, 'utf8')));
       this._data = parsed;
       this._syncStat();
@@ -117,7 +121,7 @@ export class Store {
   backup() {
     const dStr = today();
     if (this._lastBackupDay === dStr) return;
-    const f = path.join(this.backupDir, `renglon-${dStr}.json`);
+    const f = path.join(this.backupDir, `kora-${dStr}.json`);
     if (fs.existsSync(f)) {
       this._lastBackupDay = dStr;
       return;
@@ -133,17 +137,17 @@ export class Store {
     const day = today();
     const hour = `${day}-${now.getHours()}`;
     await fs.promises.mkdir(this.backupDir, { recursive: true });
-    const daily = path.join(this.backupDir, `renglon-${day}.json`);
+    const daily = path.join(this.backupDir, `kora-${day}.json`);
     const tmp = `${daily}.tmp`;
     await fs.promises.copyFile(this.file, tmp);
     await fs.promises.rename(tmp, daily);
     if (hour !== this._lastBackupHour) {
       const files = await fs.promises.readdir(this.backupDir);
       const alreadyExists = files.some((name) => {
-        const stamp = new RegExp(`^renglon-${day}-auto-(\\d+)\\.json$`).exec(name)?.[1];
+        const stamp = new RegExp(`^(?:kora|renglon)-${day}-auto-(\\d+)\\.json$`).exec(name)?.[1];
         return stamp && new Date(Number(stamp)).getHours() === now.getHours();
       });
-      if (!alreadyExists) await fs.promises.copyFile(this.file, path.join(this.backupDir, `renglon-${day}-auto-${Date.now()}.json`));
+      if (!alreadyExists) await fs.promises.copyFile(this.file, path.join(this.backupDir, `kora-${day}-auto-${Date.now()}.json`));
       for (const name of this.expiredBackups()) await fs.promises.unlink(path.join(this.backupDir, name));
       this._lastBackupHour = hour;
     }
@@ -153,7 +157,7 @@ export class Store {
   expiredBackups() {
     const files = this.backupFiles();
     const groups = [
-      [files.filter((name) => /^renglon-\d{4}-\d{2}-\d{2}\.json$/.test(name)), 30],
+      [files.filter((name) => /^(?:kora|renglon)-\d{4}-\d{2}-\d{2}\.json$/.test(name)), 30],
       [files.filter((name) => name.includes('-auto-')), 48],
       [files.filter((name) => name.includes('-manual-')), 20],
       [files.filter((name) => name.includes('-antes-de-')), 20],
@@ -169,7 +173,7 @@ export class Store {
       let stamp = Date.now();
       let name;
       for (;;) {
-        name = `renglon-${today()}-${reason}-${stamp}.json`;
+        name = `kora-${today()}-${reason}-${stamp}.json`;
         try {
           await fs.promises.writeFile(path.join(this.backupDir, name), snapshot, { flag: 'wx' });
           break;
@@ -200,12 +204,12 @@ export class Store {
 
   backupFiles() {
     const sortKey = (name) => {
-      const stem = name.slice('renglon-'.length, -'.json'.length);
+      const stem = name.replace(/^(?:kora|renglon)-/, '').slice(0, -'.json'.length);
       const date = stem.slice(0, 10);
       const stamp = /-(\d+)$/.exec(stem.slice(10))?.[1] || '0';
       return `${date}-${stamp}`;
     };
-    return fs.readdirSync(this.backupDir).filter((name) => /^renglon-\d{4}-\d{2}-\d{2}(?:-(?:auto|manual|antes-de-importar|antes-de-restaurar|antes-de-limpiar)-\d+)?\.json$/.test(name))
+    return fs.readdirSync(this.backupDir).filter((name) => /^(?:kora|renglon)-\d{4}-\d{2}-\d{2}(?:-(?:auto|manual|antes-de-importar|antes-de-restaurar|antes-de-limpiar)-\d+)?\.json$/.test(name))
       .sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
   }
 
@@ -224,7 +228,7 @@ export class Store {
 
   backupBeforeImport() {
     fs.mkdirSync(this.backupDir, { recursive: true });
-    const file = path.join(this.backupDir, `renglon-${today()}-antes-de-importar-${Date.now()}.json`);
+    const file = path.join(this.backupDir, `kora-${today()}-antes-de-importar-${Date.now()}.json`);
     fs.writeFileSync(file, JSON.stringify(this.load()), { encoding: 'utf8', flag: 'wx' });
     return file;
   }

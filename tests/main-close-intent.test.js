@@ -31,7 +31,7 @@ function harness() {
   });
   const context = vm.createContext({
     ipcMain, app, window, currentWin: window, setTimeout, clearTimeout,
-    LOGIN_ARG: '--renglon-login', SCREENSHOT: false, WINDOWS_ICON: '',
+    LOGIN_ARG: '--kora-login', SCREENSHOT: false, WINDOWS_ICON: '',
     process: { platform: 'linux' },
     screen: {
       getAllDisplays: () => [{ id: 1, workArea: { x: 0, y: 0, width: 1920, height: 1040 } }],

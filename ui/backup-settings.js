@@ -1,6 +1,6 @@
 export function setupBackupSettings({ flush, acceptData, toast, runExclusive }) {
   const $ = (selector) => document.querySelector(selector);
-  const api = window.renglon.backup;
+  const api = window.kora.backup;
   const dialog = $('#backupDialog');
   let previewRequest = 0;
   let listRequest = 0;

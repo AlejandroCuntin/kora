@@ -170,7 +170,7 @@ test('salir espera la entrega en curso y guarda su estado antes de resolver', as
 });
 
 test('agrupa lo perdido tras reiniciar y guarda el punto de control sin repetir avisos', async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'renglon-scheduler-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kora-scheduler-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const store = new Store(dir);
   store.save({ ...store.load(), things: [

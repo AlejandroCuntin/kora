@@ -223,8 +223,8 @@ export function createBlockView({
     const okBtn = el('button', 'primary-btn block-action-close', 'Listo');
     okBtn.type = 'button';
     okBtn.onclick = closeAndCommit;
-    right.append(editSchedule, doneBtn, okBtn);
-    footer.append(delBtn, right);
+    right.append(okBtn, editSchedule, doneBtn);
+    footer.append(right, delBtn);
     dialog.append(top, body, footer);
     body.scrollTop = scrollTop;
   }

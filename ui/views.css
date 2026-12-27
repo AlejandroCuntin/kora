@@ -3623,7 +3623,7 @@ body { font-feature-settings: "tnum" 0; -webkit-font-smoothing: antialiased; let
 
 /* --- Pie de ficha de bloque en una sola fila alineada --- */
 .block-detail-dialog {
-  width: min(540px, calc(100% - 28px));
+  width: min(640px, calc(100% - 28px));
 }
 .block-detail-footer {
   flex-wrap: nowrap;

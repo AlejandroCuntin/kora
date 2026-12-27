@@ -5747,6 +5747,7 @@ select.settings-select:not(.block-category-select) {
 
 /* Barra de formato en el header de la nota (Sección, Lista, Casilla, Separador, Copiar) */
 .note-format-group {
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -6447,15 +6448,40 @@ select.settings-select:not(.block-category-select) {
 
 .note-table-top {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
-  margin-bottom: -2px;
-  opacity: 0.55;
-  transition: opacity 130ms ease;
+  gap: 10px;
+  margin-bottom: -1px;
 }
 
-.note-table-wrap:hover .note-table-top,
-.note-table-wrap:focus-within .note-table-top {
+.note-table-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--note-accent, var(--ink));
+  font-family: var(--display);
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  outline: none;
+  padding: 2px 2px;
+}
+
+.note-table-title::placeholder {
+  color: var(--ink-soft);
+  opacity: 0.45;
+  font-weight: 400;
+}
+
+.note-table-rm-btn {
+  flex: none;
+  opacity: 0.55;
+  transition: opacity 130ms ease, background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.note-table-wrap:hover .note-table-rm-btn,
+.note-table-wrap:focus-within .note-table-rm-btn {
   opacity: 1;
 }
 
@@ -7223,6 +7249,7 @@ select.settings-select:not(.block-category-select) {
 
   .note-editor-bar .note-format-group {
     order: 7;
+    margin-left: 0;
     flex: 0 0 100%;
     width: 100%;
     max-width: 100%;

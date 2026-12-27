@@ -140,6 +140,8 @@ function escapeTableCell(value) {
   return String(value ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
 }
 
+const TABLE_TITLE_RE = /^<!--\s*table-title:\s*(.*?)\s*-->$/;
+
 export function parseNoteLines(content) {
   const raw = String(content ?? '');
   if (!raw) return [{ type: 'text', checked: false, text: '' }];
@@ -147,7 +149,15 @@ export function parseNoteLines(content) {
   const result = [];
   for (let i = 0; i < rawLines.length; i += 1) {
     const line = rawLines[i];
-    if (TABLE_ROW_RE.test(line.trim())) {
+    const tableTitleMatch = TABLE_TITLE_RE.exec(line.trim());
+    const pendingTableTitle = tableTitleMatch && i + 1 < rawLines.length && TABLE_ROW_RE.test(rawLines[i + 1].trim())
+      ? tableTitleMatch[1]
+      : null;
+    if (pendingTableTitle !== null) {
+      i += 1;
+    }
+    const curLine = rawLines[i];
+    if (TABLE_ROW_RE.test(curLine.trim())) {
       const rows = [];
       let j = i;
       while (j < rawLines.length && TABLE_ROW_RE.test(rawLines[j].trim())) {
@@ -164,7 +174,9 @@ export function parseNoteLines(content) {
           while (copy.length < cols) copy.push('');
           return copy;
         });
-        result.push({ type: 'table', rows: normalized });
+        const tableObj = { type: 'table', rows: normalized };
+        if (pendingTableTitle) tableObj.title = pendingTableTitle;
+        result.push(tableObj);
         i = j - 1;
         continue;
       }
@@ -197,7 +209,9 @@ export function serializeNoteLines(lines) {
       const header = `| ${padRow(rows[0]).join(' | ')} |`;
       const sep = `| ${Array.from({ length: cols }, () => '---').join(' | ')} |`;
       const body = rows.slice(1).map((r) => `| ${padRow(r).join(' | ')} |`);
-      return [header, sep, ...body].join('\n');
+      const safeTitle = String(line.title ?? '').replace(/[\r\n]+/g, ' ').replace(/-->/g, '').trim();
+      const titleLine = safeTitle ? [`<!-- table-title: ${safeTitle} -->`] : [];
+      return [...titleLine, header, sep, ...body].join('\n');
     }
     if (line.type === 'todo') return `- [${line.checked ? 'x' : ' '}] ${line.text ?? ''}`;
     if (line.type === 'heading') return `## ${line.text ?? ''}`;
@@ -1173,7 +1187,7 @@ export function renderNotesView(container, ctx) {
       else delete document.documentElement.dataset.noteWriting;
     };
     const onNoteFocusIn = (ev) => {
-      if (ev.target?.matches?.('.note-editor-title, .note-line-input, .note-table-cell-input')) {
+      if (ev.target?.matches?.('.note-editor-title, .note-line-input, .note-table-cell-input, .note-table-title')) {
         clearTimeout(noteWritingTimer);
         setNoteWriting(true);
       }
@@ -1699,6 +1713,24 @@ export function renderNotesView(container, ctx) {
           }
 
           const tableTop = el('div', 'note-table-top');
+          const tableTitleInp = el('input', 'note-table-title');
+          tableTitleInp.type = 'text';
+          tableTitleInp.value = line.title || '';
+          tableTitleInp.placeholder = 'Título de la tabla…';
+          tableTitleInp.setAttribute('aria-label', 'Título de la tabla');
+          tableTitleInp.onfocus = () => { focusedIndex = idx; };
+          tableTitleInp.oninput = () => {
+            line.title = tableTitleInp.value;
+            persistLines(false);
+          };
+          tableTitleInp.onblur = () => persistLines(true);
+          tableTitleInp.onkeydown = (ev) => {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              tableCard.querySelector('textarea[data-tr="0"][data-tc="0"]')?.focus();
+            }
+          };
+
           const rmTableBtn = el('button', 'note-table-act-btn note-table-rm-btn');
           rmTableBtn.type = 'button';
           rmTableBtn.title = 'Eliminar tabla';
@@ -1720,7 +1752,7 @@ export function renderNotesView(container, ctx) {
               doDeleteTable();
             }
           };
-          tableTop.append(rmTableBtn);
+          tableTop.append(tableTitleInp, rmTableBtn);
 
           tableCard.append(tableTop, tableEl, actions);
           linesHost.append(tableCard);
@@ -1944,8 +1976,12 @@ export function renderNotesView(container, ctx) {
       requestAnimationFrame(() => {
         resizeAllLines();
         if (focusTableCell) {
-          const cellEl = getLineElement(focusTableCell.lineIdx)?.querySelector(`textarea[data-tr="${focusTableCell.r}"][data-tc="${focusTableCell.c}"]`);
-          cellEl?.focus();
+          if (focusTableCell.title) {
+            getLineElement(focusTableCell.lineIdx)?.querySelector('.note-table-title')?.focus();
+          } else {
+            const cellEl = getLineElement(focusTableCell.lineIdx)?.querySelector(`textarea[data-tr="${focusTableCell.r}"][data-tc="${focusTableCell.c}"]`);
+            cellEl?.focus();
+          }
         } else if (focusIdx != null) {
           focusLine(focusIdx, caret);
         }
@@ -1967,11 +2003,11 @@ export function renderNotesView(container, ctx) {
       if (cur && cur.type === 'text' && !cur.text.trim()) {
         lines.splice(focusedIndex, 1, tableBlock, { type: 'text', checked: false, text: '' });
         persistLines(true);
-        renderLines(null, 'end', { lineIdx: focusedIndex, r: 0, c: 0 });
+        renderLines(null, 'end', { lineIdx: focusedIndex, title: true });
       } else {
         lines.splice(insertAt, 0, tableBlock, { type: 'text', checked: false, text: '' });
         persistLines(true);
-        renderLines(null, 'end', { lineIdx: insertAt, r: 0, c: 0 });
+        renderLines(null, 'end', { lineIdx: insertAt, title: true });
       }
     };
 

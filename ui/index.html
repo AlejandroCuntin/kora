@@ -645,7 +645,12 @@
 
   <dialog id="noteDialog" class="clean-dialog edit-dialog" aria-labelledby="noteDialogTitle">
     <form class="clean-dialog-body" id="noteForm">
-      <h2 id="noteDialogTitle">Nueva nota</h2>
+      <div class="note-dialog-head">
+        <h2 id="noteDialogTitle">Nueva nota</h2>
+        <button type="button" class="trash-icon-btn note-dialog-del" id="noteDeleteBtn" title="Eliminar nota" aria-label="Eliminar nota" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>
+        </button>
+      </div>
       <label for="noteTitleInput">Nombre</label>
       <input type="text" class="settings-input" id="noteTitleInput" placeholder="Ej. Objetivos, Películas, Gym…" required pattern=".*\S.*" autocomplete="off" autofocus />
       <fieldset class="category-colors note-dialog-colors">
@@ -657,9 +662,8 @@
         <div class="note-type-grid" id="noteIconGroup" role="group" aria-label="Tipo e icono de la nota"></div>
       </div>
       <div class="clean-dialog-footer note-dialog-footer">
-        <button type="button" class="add-delete-btn" id="noteDeleteBtn" hidden>Eliminar nota</button>
-        <button type="button" class="add-cancel-btn" id="noteCancel">Cancelar</button>
         <button type="submit" class="primary-btn" id="noteSubmit">Crear nota</button>
+        <button type="button" class="add-cancel-btn" id="noteCancel">Cancelar</button>
       </div>
     </form>
   </dialog>

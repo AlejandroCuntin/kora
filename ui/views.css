@@ -5438,8 +5438,27 @@ select.settings-select:not(.block-category-select) {
   display: none;
 }
 
-.note-dialog-footer .add-delete-btn {
-  margin-right: auto;
+.note-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.note-dialog-head h2 {
+  margin: 0;
+}
+
+.note-dialog-del {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.note-dialog-footer {
+  justify-content: space-between;
+  flex-wrap: nowrap;
 }
 
 .note-row-text {

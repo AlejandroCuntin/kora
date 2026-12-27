@@ -111,24 +111,16 @@ export function createBlockView({
     titleRow.append(heading, kindBadge);
 
     headerText.append(titleRow);
-    if (done) headerText.append(el('span', 'block-detail-status', 'Completado'));
 
-    const topRight = el('div', 'block-detail-top-actions');
-    const doneBtn = el('button', `add-cancel-btn block-toggle-done${done ? ' is-completed' : ''}`);
-    doneBtn.type = 'button';
-    doneBtn.innerHTML = CHECK_SVG;
-    doneBtn.append(document.createTextNode(done ? 'Hecho' : 'Marcar hecho'));
-    doneBtn.onclick = () => {
+    const statusBtn = el('button', `block-detail-status-btn${done ? ' is-completed' : ''}`, done ? 'Completado' : 'Marcar completado');
+    statusBtn.type = 'button';
+    statusBtn.setAttribute('aria-pressed', String(done));
+    statusBtn.onclick = () => {
       onToggleBlockDone(block, dayKey);
       renderContent();
-      dialog.querySelector('.block-toggle-done')?.focus({ preventScroll: true });
+      dialog.querySelector('.block-detail-status-btn')?.focus({ preventScroll: true });
     };
-    const closeX = el('button', 'add-dialog-close', '✕');
-    closeX.type = 'button';
-    closeX.setAttribute('aria-label', 'Cerrar');
-    closeX.onclick = closeAndCommit;
-    topRight.append(doneBtn, closeX);
-    top.append(headerText, topRight);
+    top.append(headerText, statusBtn);
 
     // --- Tareas dentro de este bloque ---
     const tasksSec = el('div', 'block-tasks-sec');
@@ -216,7 +208,6 @@ export function createBlockView({
     const editSchedule = el('button', 'add-cancel-btn', 'Modificar');
     editSchedule.type = 'button';
     editSchedule.title = 'Modificar bloque';
-    editSchedule.insertAdjacentHTML('afterbegin', EDIT_SVG);
     editSchedule.onclick = () => {
       closeAndCommit();
       onEditSchedule(block);

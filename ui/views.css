@@ -8651,28 +8651,54 @@ select.settings-select:not(.block-category-select) {
 .block-detail-dialog .block-detail-subtasks {
   border-radius: 13px;
 }
-.block-detail-top-actions {
+.block-detail-dialog .block-detail-top {
+  align-items: center;
+  justify-content: space-between;
+}
+.block-detail-status-btn {
+  flex: none;
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.block-detail-status-btn:hover {
+  border-color: var(--edge);
+  color: var(--ink);
+}
+.block-detail-status-btn.is-completed {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--rule));
+  background: color-mix(in srgb, var(--accent) 16%, var(--paper));
+  color: var(--accent);
+}
+.block-detail-dialog .block-detail-footer {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+.block-detail-dialog .block-detail-footer .block-detail-actions {
+  margin-left: 0;
+  margin-right: auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  flex: none;
 }
-.block-detail-top-actions .block-toggle-done {
-  min-height: 34px;
-  padding: 5px 12px;
-  font-size: 13px;
-}
-.block-detail-footer .block-delete-subtle {
+.block-detail-dialog .block-detail-footer .block-delete-subtle {
   color: var(--ink-soft);
-  background: transparent;
-  border-color: transparent;
-  padding: 6px 8px;
+  background: var(--paper-2);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 7px 14px;
 }
-.block-detail-footer .block-delete-subtle:hover,
-.block-detail-footer .block-delete-subtle:focus-visible {
+.block-detail-dialog .block-detail-footer .block-delete-subtle:hover,
+.block-detail-dialog .block-detail-footer .block-delete-subtle:focus-visible {
   color: var(--lacre);
-  background: transparent;
-  border-color: transparent;
+  background: var(--paper-2);
+  border-color: var(--edge);
 }
 
 /* --- Espaciado entre secciones y pie alineado en diálogos de Nota y Categoría --- */

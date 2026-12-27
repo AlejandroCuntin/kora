@@ -192,11 +192,15 @@ export function renderTasksView(container, ctx) {
       const dueTxt = dd < 0
         ? `Vencida · ${D.prettyDay(task.dueDate, today)}`
         : dd === 0
-          ? 'Límite: hoy'
+          ? 'Hoy'
           : dd === 1
-            ? 'Límite: mañana'
-            : `Límite · ${D.prettyDay(task.dueDate, today)}`;
-      titleLine.append(el('span', dueCls, dueTxt));
+            ? 'Mañana'
+            : D.prettyDay(task.dueDate, today);
+      const dueEl = el('span', dueCls);
+      dueEl.title = `Fecha límite: ${D.prettyDay(task.dueDate, today)}`;
+      dueEl.innerHTML = CALENDAR_SVG;
+      dueEl.append(document.createTextNode(dueTxt));
+      titleLine.append(dueEl);
     }
     if (parentBlock?.repeat) {
       if (task.repeat?.unit === 'weekdays' && task.repeat.days?.length) {

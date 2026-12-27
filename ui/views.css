@@ -3593,15 +3593,31 @@ body { font-feature-settings: "tnum" 0; -webkit-font-smoothing: antialiased; let
 .schedule-block-dialog :is(.add-input, .add-chip, .add-seg-btn, .add-weekday-btn, .block-category-select) {
   min-height: 34px;
 }
+.schedule-block-dialog {
+  width: min(580px, calc(100% - 28px));
+}
+.schedule-block-dialog .block-kind-color-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+.schedule-block-dialog .block-kind-col {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .schedule-block-dialog .add-editor-section .add-chips[aria-label="Tipo de bloque"] {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, auto);
   gap: 6px;
 }
 .schedule-block-dialog .add-editor-section .add-kind-chip {
   justify-content: center;
-  width: 100%;
-  padding: 6px 10px;
+  width: auto;
+  min-width: 92px;
+  padding: 6px 14px;
 }
 
 
@@ -5098,11 +5114,38 @@ select.settings-select:not(.block-category-select) {
   background: transparent;
 }
 .schedule-block-dialog .block-color-inline {
+  flex: 1 1 auto;
+  min-width: 0;
   flex-direction: column;
   align-items: flex-start;
   justify-content: flex-start;
   gap: 8px;
-  margin-top: 2px;
+  margin-top: 0;
+}
+.schedule-block-dialog .block-color-inline .settings-color-swatches {
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-height: 44px;
+  align-items: center;
+}
+@media (max-width: 640px) {
+  .schedule-block-dialog .block-kind-color-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .schedule-block-dialog .block-kind-col {
+    width: 100%;
+  }
+  .schedule-block-dialog .add-editor-section .add-chips[aria-label="Tipo de bloque"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .schedule-block-dialog .add-editor-section .add-kind-chip {
+    width: 100%;
+  }
+  .schedule-block-dialog .block-color-inline .settings-color-swatches {
+    flex-wrap: wrap;
+    min-height: 0;
+  }
 }
 .schedule-block-dialog .settings-normal-swatch.active,
 .schedule-block-dialog .settings-normal-custom.active {

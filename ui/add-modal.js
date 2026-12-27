@@ -262,20 +262,20 @@ export function createAddModal({ getSubjects, getDefaultMinutes = () => 60, onSa
 
   whenGroup.append(dayRow, repeatPanel, timePanel);
 
-  const kindGroup = el('section', 'add-field add-editor-section');
-  kindGroup.append(el('h3', '', 'Tipo de bloque'));
+  const kindGroup = el('section', 'add-field add-editor-section block-kind-color-section');
+  const kindColorRow = el('div', 'block-kind-color-row');
+  const kindCol = el('div', 'block-kind-col');
+  kindCol.append(el('h3', '', 'Tipo de bloque'));
   const kindChips = el('div', 'add-chips');
   kindChips.setAttribute('role', 'group');
   kindChips.setAttribute('aria-label', 'Tipo de bloque');
   const kindBtns = new Map();
   const kindHint = el('p', 'add-hint', '');
-  for (const { id, label, dot, hint } of KINDS) {
+  for (const { id, label, hint } of KINDS) {
     const btn = el('button', `add-chip add-kind-chip kind-${id}`);
     btn.type = 'button';
     btn.title = hint;
-    const d = el('span', 'task-subject-dot');
-    d.style.background = dot;
-    btn.append(d, document.createTextNode(label));
+    btn.textContent = label;
     btn.addEventListener('click', () => {
       state.kind = id;
       syncKinds();
@@ -283,8 +283,9 @@ export function createAddModal({ getSubjects, getDefaultMinutes = () => 60, onSa
     kindBtns.set(id, btn);
     kindChips.append(btn);
   }
+  kindCol.append(kindChips);
   const blockColorWrap = el('div', 'block-meta-row block-color-inline');
-  blockColorWrap.append(el('span', 'block-meta-label', 'Color (opcional)'));
+  blockColorWrap.append(el('h3', '', 'Color (opcional)'));
   const blockColorSwatches = el('div', 'settings-color-swatches');
   blockColorSwatches.setAttribute('role', 'group');
   blockColorSwatches.setAttribute('aria-label', 'Color del bloque');
@@ -342,7 +343,8 @@ export function createAddModal({ getSubjects, getDefaultMinutes = () => 60, onSa
     if (c) blockColorInput.value = c;
   }
 
-  kindGroup.append(kindChips, blockColorWrap);
+  kindColorRow.append(kindCol, blockColorWrap);
+  kindGroup.append(kindColorRow);
   body.append(kindGroup, whenGroup);
 
   const footer = el('footer', 'block-detail-footer');

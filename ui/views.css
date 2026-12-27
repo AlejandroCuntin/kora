@@ -8610,6 +8610,47 @@ select.settings-select:not(.block-category-select) {
   background: var(--row-accent, var(--accent));
 }
 
+/* --- Ficha rápida de bloque con el mismo estilo visual (barra lateral + título en color + pastillas tintadas) --- */
+.block-detail-dialog .block-detail-heading {
+  position: relative;
+  padding-left: 14px;
+}
+.block-detail-dialog .block-detail-heading::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--blk-detail-color, var(--accent));
+}
+.block-detail-dialog #blockDetailTitle {
+  color: var(--blk-detail-color, var(--ink));
+  font-weight: 600;
+}
+.block-detail-dialog .block-kind-pill {
+  padding: 2px 8px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+}
+.block-detail-dialog .block-kind-pill.is-normal {
+  color: var(--blk-detail-color, var(--accent));
+  background: color-mix(in srgb, var(--blk-detail-color, var(--accent)) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--blk-detail-color, var(--accent)) 30%, transparent);
+}
+.block-detail-dialog .block-kind-pill.is-exam {
+  color: var(--lacre);
+  background: color-mix(in srgb, var(--lacre) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--lacre) 32%, transparent);
+}
+.block-detail-dialog .block-detail-subtasks {
+  border-radius: 13px;
+}
+
 /* --- Etiqueta de fecha límite en Tareas --- */
 .task-due-tag {
   display: inline-flex;

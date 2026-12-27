@@ -19,7 +19,7 @@ const el = (tag, cls = '', txt) => {
 };
 
 const CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-const EDIT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
+const EDIT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19 7-7 3 3-7 7-3-3z"></path><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="m2 2 7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>';
 const TRASH_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg>';
 
 function repeatDescription(repeat) {
@@ -101,21 +101,14 @@ export function createBlockView({
     const top = el('header', 'block-detail-top');
     const headerText = el('div', 'block-detail-heading');
     const titleRow = el('div', 'block-detail-title-row');
-    const headerDotColor = currentKind === 'tarea'
-      ? (block.color || assignedCategory?.color || null)
-      : (assignedCategory?.color || null);
-    if (headerDotColor) {
-      const catDot = el('span', 'block-title-dot');
-      catDot.style.background = headerDotColor;
-      titleRow.append(catDot);
-    }
+    const accentColor = currentKind === 'examen'
+      ? 'var(--lacre)'
+      : (block.color || assignedCategory?.color || 'var(--normal-color)');
+    dialog.style.setProperty('--blk-detail-color', accentColor);
     const heading = el('h2', '', block.text || 'Bloque');
     heading.id = 'blockDetailTitle';
     heading.tabIndex = -1;
-    const kindBadge = el('span', `block-kind-pill ${KIND_INFO.cls}`);
-    const kindDot = el('span', 'add-kind-dot');
-    kindDot.style.background = KIND_INFO.dot;
-    kindBadge.append(kindDot, document.createTextNode(KIND_INFO.label));
+    const kindBadge = el('span', `block-kind-pill ${KIND_INFO.cls}`, KIND_INFO.label);
     titleRow.append(heading, kindBadge);
 
     const date = currentDay || block.day;

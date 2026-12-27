@@ -291,7 +291,6 @@ export function renderTasksView(container, ctx) {
       const info = el('div', 'task-main');
       const titleLine = el('div', 'task-title-line');
       titleLine.append(el('span', 'task-block-title', block.text));
-      if (subj?.short?.[0]) titleLine.append(el('span', 'cat-code-pill', subj.short[0]));
       if (isExam) titleLine.append(el('span', 'task-exam-suffix', '· Importante'));
       info.append(titleLine);
       left.append(info);

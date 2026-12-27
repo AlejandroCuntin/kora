@@ -115,16 +115,7 @@ export function createBlockView({
 
     headerText.append(titleRow);
     headerWrap.append(dialogTitle, headerText);
-
-    const statusBtn = el('button', `block-detail-status-btn${done ? ' is-completed' : ''}`, done ? 'Completado' : 'Marcar completado');
-    statusBtn.type = 'button';
-    statusBtn.setAttribute('aria-pressed', String(done));
-    statusBtn.onclick = () => {
-      onToggleBlockDone(block, dayKey);
-      renderContent();
-      dialog.querySelector('.block-detail-status-btn')?.focus({ preventScroll: true });
-    };
-    top.append(headerWrap, statusBtn);
+    top.append(headerWrap);
 
     // --- Tareas dentro de este bloque ---
     const tasksSec = el('div', 'block-tasks-sec');

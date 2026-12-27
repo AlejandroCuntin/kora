@@ -8678,6 +8678,7 @@ select.settings-select:not(.block-category-select) {
 }
 .block-detail-dialog .block-detail-footer {
   padding: 14px 24px 20px;
+  background: var(--paper-2);
 }
 .block-detail-status-btn {
   flex: none;

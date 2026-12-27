@@ -64,13 +64,6 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
   nameInput.pattern = '.*\\S.*';
   nameInput.autofocus = true;
 
-  const shortLabel = el('label', '', 'Siglas (opcional)');
-  shortLabel.htmlFor = 'categoryShort';
-  const shortInput = el('input', 'settings-input');
-  shortInput.id = 'categoryShort';
-  shortInput.type = 'text';
-  shortInput.maxLength = 6;
-
   const colorField = el('fieldset', 'category-colors');
   colorField.append(el('legend', '', 'Color'));
   const colorTrigger = el('button', 'mobile-color-trigger');
@@ -162,7 +155,7 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
   const submitBtn = el('button', 'primary-btn', 'Añadir categoría');
   submitBtn.type = 'submit';
   footer.append(cancel, submitBtn);
-  form.append(title, nameLabel, nameInput, shortLabel, shortInput, colorField, untilLabel, untilRow, untilHint, footer);
+  form.append(title, nameLabel, nameInput, colorField, untilLabel, untilRow, untilHint, footer);
   dialog.append(form);
   document.body.append(dialog);
 
@@ -170,8 +163,6 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
     title.textContent = category ? 'Editar categoría' : 'Nueva categoría';
     submitBtn.textContent = category ? 'Guardar cambios' : 'Añadir categoría';
     nameInput.value = category?.name ?? '';
-    const aliases = Array.isArray(category?.short) ? category.short : category?.short ? [category.short] : [];
-    shortInput.value = aliases[0] ?? '';
     untilInput.value = category?.activeUntil ?? '';
     syncUntilClear();
     const defaultColor = PALETTE[subjects.length % PALETTE.length];
@@ -185,13 +176,10 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
         nameInput.focus();
         return;
       }
-      const short = shortInput.value.trim();
-      const nextAliases = short === (aliases[0] ?? '') ? aliases
-        : short ? [...new Set([short.toUpperCase(), ...aliases.slice(1)])] : [];
       const color = customColor.value === initialColor ? category?.color ?? initialColor : customColor.value;
       const activeUntil = untilInput.value || null;
       dialog.close();
-      onSave(category, { name, short: nextAliases, color, activeUntil });
+      onSave(category, { name, short: [], color, activeUntil });
     };
     dialog.showModal();
   }
@@ -212,7 +200,6 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
     const body = el('div', 'act-body');
     const titleLine = el('div', 'act-name-line');
     titleLine.append(el('span', 'act-name', s.name));
-    if (s.short?.[0]) titleLine.append(el('span', 'act-code', s.short[0]));
     body.append(titleLine);
 
     const metaText = untilMeta(s, isHidden);

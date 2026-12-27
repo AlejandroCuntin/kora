@@ -8675,6 +8675,31 @@ select.settings-select:not(.block-category-select) {
   border-color: transparent;
 }
 
+/* --- Espaciado entre secciones y pie alineado en diálogos de Nota y Categoría --- */
+#noteDialog .clean-dialog-body,
+#categoryDialog .clean-dialog-body {
+  padding: 22px 24px 20px;
+  gap: 8px;
+}
+#noteDialog .note-dialog-head,
+#categoryDialog h2 {
+  margin-bottom: 6px;
+}
+#noteDialog .category-colors,
+#categoryDialog .category-colors {
+  margin-top: 14px;
+}
+#noteDialog .note-dialog-field,
+#categoryDialog label[for="categoryActiveUntil"] {
+  margin-top: 14px;
+}
+.edit-dialog .clean-dialog-footer.note-dialog-footer,
+.edit-dialog .clean-dialog-footer.category-dialog-footer {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  margin-top: 14px;
+}
+
 /* --- Etiqueta de fecha límite en Tareas --- */
 .task-due-tag {
   display: inline-flex;

@@ -5523,7 +5523,7 @@ select.settings-select:not(.block-category-select) {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  min-height: calc(100vh - 235px);
+  min-height: 180px;
 }
 
 .note-editor-title-wrap {
@@ -5668,8 +5668,8 @@ select.settings-select:not(.block-category-select) {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-height: 420px;
-  padding: 4px 0 36px;
+  min-height: 120px;
+  padding: 4px 0 12px;
   cursor: text;
 }
 
@@ -8535,7 +8535,7 @@ select.settings-select:not(.block-category-select)::picker-icon {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-  min-height: 420px;
+  min-height: 120px;
 }
 
 .note-images-layer {

@@ -774,7 +774,11 @@ export function renderNotesView(container, ctx) {
     const getLineElement = (lineIdx) => linesHost.querySelector(`[data-line-idx="${lineIdx}"]`);
 
     const updateStageMinHeight = () => {
-      let maxBottom = 420;
+      if (!imagesHost.children.length) {
+        linesStage.style.minHeight = '';
+        return;
+      }
+      let maxBottom = 120;
       for (const block of imagesHost.children) {
         const att = attachments[block.dataset.imageId];
         const y = normalizeImageY(att);
@@ -1281,7 +1285,7 @@ export function renderNotesView(container, ctx) {
         blockEl.style.setProperty('--img-x', String(nextX));
         blockEl.style.setProperty('--img-y', `${nextY}px`);
 
-        const needed = Math.max(420, nextY + (blockEl.offsetHeight || 180) + 48);
+        const needed = Math.max(120, nextY + (blockEl.offsetHeight || 180) + 48);
         if (needed > (parseFloat(linesStage.style.minHeight) || 0)) {
           linesStage.style.minHeight = `${Math.ceil(needed)}px`;
         }

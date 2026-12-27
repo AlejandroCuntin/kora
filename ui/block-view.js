@@ -174,8 +174,6 @@ export function createBlockView({
         ul.append(li);
       }
       tasksSec.append(ul);
-    } else {
-      tasksSec.append(el('p', 'block-task-empty', 'Todavía no hay tareas en este bloque.'));
     }
 
     const addForm = el('form', 'block-subadd');

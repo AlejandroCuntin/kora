@@ -148,13 +148,13 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
   const untilHint = el('p', 'category-until-hint', 'Conserva tus días anteriores; a partir del día siguiente deja de salir y pasa a Ocultas.');
   dialog.addEventListener('close', () => untilInput.close());
 
-  const footer = el('div', 'clean-dialog-footer');
+  const footer = el('div', 'clean-dialog-footer category-dialog-footer');
   const cancel = el('button', 'add-cancel-btn', 'Cancelar');
   cancel.type = 'button';
   cancel.onclick = () => dialog.close();
   const submitBtn = el('button', 'primary-btn', 'Añadir categoría');
   submitBtn.type = 'submit';
-  footer.append(cancel, submitBtn);
+  footer.append(submitBtn, cancel);
   form.append(title, nameLabel, nameInput, colorField, untilLabel, untilRow, untilHint, footer);
   dialog.append(form);
   document.body.append(dialog);

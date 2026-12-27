@@ -112,11 +112,23 @@ export function createBlockView({
 
     headerText.append(titleRow);
     if (done) headerText.append(el('span', 'block-detail-status', 'Completado'));
+
+    const topRight = el('div', 'block-detail-top-actions');
+    const doneBtn = el('button', `add-cancel-btn block-toggle-done${done ? ' is-completed' : ''}`);
+    doneBtn.type = 'button';
+    doneBtn.innerHTML = CHECK_SVG;
+    doneBtn.append(document.createTextNode(done ? 'Hecho' : 'Marcar hecho'));
+    doneBtn.onclick = () => {
+      onToggleBlockDone(block, dayKey);
+      renderContent();
+      dialog.querySelector('.block-toggle-done')?.focus({ preventScroll: true });
+    };
     const closeX = el('button', 'add-dialog-close', '✕');
     closeX.type = 'button';
     closeX.setAttribute('aria-label', 'Cerrar');
     closeX.onclick = closeAndCommit;
-    top.append(headerText, closeX);
+    topRight.append(doneBtn, closeX);
+    top.append(headerText, topRight);
 
     // --- Tareas dentro de este bloque ---
     const tasksSec = el('div', 'block-tasks-sec');
@@ -192,17 +204,15 @@ export function createBlockView({
     body.append(tasksSec);
 
     const footer = el('footer', 'block-detail-footer');
-    const delBtn = el('button', 'add-delete-btn block-action-danger');
+    const delBtn = el('button', 'add-delete-btn block-action-danger block-delete-subtle', 'Eliminar');
     delBtn.type = 'button';
-    delBtn.innerHTML = TRASH_SVG;
     delBtn.title = block.repeat ? 'Eliminar fecha o serie' : 'Eliminar bloque';
-    delBtn.append(document.createTextNode('Eliminar'));
     delBtn.onclick = () => {
       dialog.close();
       onDeleteBlock(block, currentDay);
     };
 
-    const right = el('div', 'block-detail-actions');
+    const leftActions = el('div', 'block-detail-actions');
     const editSchedule = el('button', 'add-cancel-btn', 'Modificar');
     editSchedule.type = 'button';
     editSchedule.title = 'Modificar bloque';
@@ -211,20 +221,11 @@ export function createBlockView({
       closeAndCommit();
       onEditSchedule(block);
     };
-    const doneBtn = el('button', `add-cancel-btn block-toggle-done${done ? ' is-completed' : ''}`);
-    doneBtn.type = 'button';
-    doneBtn.innerHTML = CHECK_SVG;
-    doneBtn.append(document.createTextNode(done ? 'Hecho' : 'Marcar hecho'));
-    doneBtn.onclick = () => {
-      onToggleBlockDone(block, dayKey);
-      renderContent();
-      dialog.querySelector('.block-toggle-done').focus({ preventScroll: true });
-    };
     const okBtn = el('button', 'primary-btn block-action-close', 'Listo');
     okBtn.type = 'button';
     okBtn.onclick = closeAndCommit;
-    right.append(okBtn, editSchedule, doneBtn);
-    footer.append(right, delBtn);
+    leftActions.append(okBtn, editSchedule);
+    footer.append(leftActions, delBtn);
     dialog.append(top, body, footer);
     body.scrollTop = scrollTop;
   }

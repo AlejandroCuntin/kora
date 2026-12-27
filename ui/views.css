@@ -5490,7 +5490,8 @@ select.settings-select:not(.block-category-select) {
   border-radius: 8px;
 }
 
-.note-dialog-footer {
+.note-dialog-footer,
+.category-dialog-footer {
   justify-content: space-between;
   flex-wrap: nowrap;
 }
@@ -8649,6 +8650,29 @@ select.settings-select:not(.block-category-select) {
 }
 .block-detail-dialog .block-detail-subtasks {
   border-radius: 13px;
+}
+.block-detail-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.block-detail-top-actions .block-toggle-done {
+  min-height: 34px;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.block-detail-footer .block-delete-subtle {
+  color: var(--ink-soft);
+  background: transparent;
+  border-color: transparent;
+  padding: 6px 8px;
+}
+.block-detail-footer .block-delete-subtle:hover,
+.block-detail-footer .block-delete-subtle:focus-visible {
+  color: var(--lacre);
+  background: transparent;
+  border-color: transparent;
 }
 
 /* --- Etiqueta de fecha límite en Tareas --- */

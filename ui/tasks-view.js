@@ -291,6 +291,7 @@ export function renderTasksView(container, ctx) {
       const info = el('div', 'task-main');
       const titleLine = el('div', 'task-title-line');
       titleLine.append(el('span', 'task-block-title', block.text));
+      if (subj?.short?.[0]) titleLine.append(el('span', 'cat-code-pill', subj.short[0]));
       if (isExam) titleLine.append(el('span', 'task-exam-suffix', '· Importante'));
       info.append(titleLine);
       left.append(info);
@@ -356,7 +357,13 @@ export function renderTasksView(container, ctx) {
     secLoose.append(el('p', 'tasks-empty', 'Sin tareas sueltas pendientes.'));
   } else {
     const list = el('div', 'tasks-list');
-    for (const t of looseTasks) list.append(makeTaskRow(t));
+    for (const t of looseTasks) {
+      const row = makeTaskRow(t);
+      const subj = t.subject ? subjects.get(t.subject) : null;
+      const accent = t.kind === 'examen' ? 'var(--lacre)' : (t.color || subj?.color || 'var(--accent)');
+      row.style.setProperty('--row-accent', accent);
+      list.append(row);
+    }
     secLoose.append(list);
   }
   colSide.append(secLoose);

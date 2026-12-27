@@ -204,13 +204,10 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
   };
 
   const makeRow = (s, isHidden) => {
-    const card = el('article', `act-card${isHidden ? ' is-hidden' : ''}`);
+    const card = el('article', `act-card subject-act-card${isHidden ? ' is-hidden' : ''}`);
     card.dataset.subjectId = s.id;
     card.tabIndex = -1;
     card.style.setProperty('--act-color', s.color || '#4C86B8');
-
-    const swatch = el('span', 'act-color-indicator');
-    swatch.style.background = s.color || '#4C86B8';
 
     const body = el('div', 'act-body');
     const titleLine = el('div', 'act-name-line');
@@ -239,8 +236,8 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
     delBtn.onclick = () => onDelete(s);
 
     actions.append(edit, toggleBtn, delBtn);
-    if (meta) card.append(swatch, body, meta, actions);
-    else card.append(swatch, body, actions);
+    if (meta) card.append(body, meta, actions);
+    else card.append(body, actions);
     return card;
   };
 

@@ -76,6 +76,7 @@
             </div>
           </div>
         </nav>
+        <button type="button" class="tasks-add-btn mobile-head-action-btn" id="mobileHeadActionBtn" hidden></button>
         <nav class="page-tabs head-right" aria-label="Páginas">
           <button type="button" class="page-tab" id="newBlockBtn" aria-haspopup="dialog" aria-keyshortcuts="Control+N" title="Añadir al horario (Ctrl+N)"><span aria-hidden="true">+</span> Añadir al horario</button>
           <button type="button" class="page-tab active" data-tab="schedule">Horario</button>
@@ -655,7 +656,8 @@
         <span class="note-dialog-label">Tipo e icono</span>
         <div class="note-type-grid" id="noteIconGroup" role="group" aria-label="Tipo e icono de la nota"></div>
       </div>
-      <div class="clean-dialog-footer">
+      <div class="clean-dialog-footer note-dialog-footer">
+        <button type="button" class="add-delete-btn" id="noteDeleteBtn" hidden>Eliminar nota</button>
         <button type="button" class="add-cancel-btn" id="noteCancel">Cancelar</button>
         <button type="submit" class="primary-btn" id="noteSubmit">Crear nota</button>
       </div>

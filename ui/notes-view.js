@@ -2376,6 +2376,7 @@ export function renderNotesView(container, ctx) {
       const row = el('article', 'act-card note-act-card');
       row.setAttribute('role', 'listitem');
       row.dataset.noteId = note.id;
+      if (note.color) row.style.setProperty('--note-accent', note.color);
 
       const dragHandle = el('button', 'note-drag-handle');
       dragHandle.type = 'button';
@@ -2391,10 +2392,12 @@ export function renderNotesView(container, ctx) {
       const iconSpan = el('span', 'note-row-icon');
       iconSpan.innerHTML = noteType.svg;
       if (note.color) iconSpan.style.color = note.color;
+      const textWrap = el('span', 'note-row-text');
       const titleSpan = el('span', 'note-row-title', note.title || 'Sin título');
       if (note.color) titleSpan.style.color = note.color;
       const typeBadge = el('span', 'note-type-badge', noteType.label);
-      openBtn.append(iconSpan, titleSpan, typeBadge);
+      textWrap.append(titleSpan, typeBadge);
+      openBtn.append(iconSpan, textWrap);
       openBtn.onclick = () => onOpenNote?.(note.id);
 
       const actions = el('div', 'act-actions');
@@ -2406,16 +2409,7 @@ export function renderNotesView(container, ctx) {
         ev.stopPropagation();
         onEditDialog?.(note);
       };
-      const delBtn = el('button', 'trash-icon-btn');
-      delBtn.type = 'button';
-      delBtn.title = `Eliminar «${note.title || 'Sin título'}»`;
-      delBtn.setAttribute('aria-label', delBtn.title);
-      delBtn.innerHTML = TRASH_SVG;
-      delBtn.onclick = (ev) => {
-        ev.stopPropagation();
-        onDeleteNote?.(note);
-      };
-      actions.append(editBtn, delBtn);
+      actions.append(editBtn);
 
       row.append(dragHandle, openBtn, actions);
       list.append(row);

@@ -5434,6 +5434,18 @@ select.settings-select:not(.block-category-select) {
   color: var(--accent);
 }
 
+.mobile-head-action-btn {
+  display: none;
+}
+
+.note-dialog-footer .add-delete-btn {
+  margin-right: auto;
+}
+
+.note-row-text {
+  display: contents;
+}
+
 .note-row-open {
   flex: 1;
   min-width: 0;
@@ -7453,32 +7465,97 @@ select.settings-select:not(.block-category-select) {
     width: 100%;
   }
 
-  .note-act-card {
-    flex-wrap: wrap;
+  .mobile-head-action-btn:not([hidden]) {
+    display: inline-flex;
     align-items: center;
-    gap: 8px 8px;
+    justify-content: center;
+    margin-left: auto;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 999px;
+    white-space: nowrap;
   }
 
-  .note-act-card .note-drag-handle {
-    width: 28px;
-    height: 32px;
-    margin-left: -6px;
+  #tasksView .tasks-add-btn,
+  #subjectsView .tasks-add-btn,
+  #notesView .tasks-add-btn {
+    display: none;
+  }
+
+  .note-act-card {
+    position: relative;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 10px 13px 18px;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .note-act-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 4px;
+    width: 4px;
+    border-radius: 4px;
+    background: var(--note-accent, var(--accent));
   }
 
   .note-act-card .note-row-open {
-    flex: 1 1 calc(100% - 40px);
+    order: 1;
+    flex: 1 1 auto;
     width: auto;
     min-width: 0;
-    gap: 9px;
+    padding: 0;
   }
 
-  .note-act-card .act-meta-right {
-    margin-right: auto;
-    font-size: 12px;
+  .note-act-card .note-row-icon {
+    display: none;
+  }
+
+  .note-act-card .note-row-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .note-act-card .note-row-title {
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    max-width: 100%;
+  }
+
+  .note-act-card .note-type-badge {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
   }
 
   .note-act-card .act-actions {
-    margin-left: auto;
+    order: 2;
+    margin-left: 0;
+    flex: none;
+  }
+
+  .note-act-card .note-drag-handle {
+    order: 3;
+    width: 30px;
+    height: 36px;
+    margin-left: 0;
+    margin-right: -2px;
+    color: var(--ink-soft);
   }
 
   /* Iconos de editar y papelera ligeramente más grandes y cómodos al tacto en móvil */

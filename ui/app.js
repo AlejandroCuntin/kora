@@ -661,6 +661,27 @@ function tick() {
 // ======================================================================
 // dibujo
 // ======================================================================
+function syncMobileHeadAction() {
+  const btn = $('#mobileHeadActionBtn');
+  if (!btn) return;
+  if (activeTab === 'tasks') {
+    btn.textContent = '+ Nueva tarea';
+    btn.hidden = false;
+    btn.onclick = () => $('#tasksView .tasks-add-btn')?.click();
+  } else if (activeTab === 'subjects') {
+    btn.textContent = '+ Nueva categoría';
+    btn.hidden = false;
+    btn.onclick = () => $('#subjectsView .tasks-add-btn')?.click();
+  } else if (activeTab === 'notes' && !activeNoteId) {
+    btn.textContent = '+ Nueva nota';
+    btn.hidden = false;
+    btn.onclick = () => openNoteDialog(null);
+  } else {
+    btn.hidden = true;
+    btn.onclick = null;
+  }
+}
+
 function switchTab(tab) {
   if (tab === 'organize') tab = organizeTab;
   if (activeTab === 'notes' && tab !== 'notes') flushNoteSave();
@@ -695,6 +716,7 @@ function switchTab(tab) {
   if (tab === 'notes') renderNotes();
   if (tab === 'subjects') renderSubjects();
   if (tab === 'settings') void syncSettingsPage();
+  syncMobileHeadAction();
 }
 
 function confirmDeleteSubject(s) {
@@ -1124,6 +1146,16 @@ function openNoteDialog(existingNote = null) {
 
   $('#noteDialogTitle').textContent = existingNote ? 'Editar nota' : 'Nueva nota';
   $('#noteSubmit').textContent = existingNote ? 'Guardar cambios' : 'Crear nota';
+  const delBtn = $('#noteDeleteBtn');
+  if (delBtn) {
+    delBtn.hidden = !existingNote;
+    delBtn.onclick = existingNote
+      ? () => {
+        dialog.close();
+        confirmDeleteNote(existingNote);
+      }
+      : null;
+  }
   titleInput.value = existingNote?.title || '';
 
   const colorCapsule = buildNoteColorCapsule({ currentColor: existingNote?.color ?? null });
@@ -1184,6 +1216,7 @@ function confirmDeleteNote(note) {
 function renderNotes() {
   const host = $('#notesView');
   if (!host) return;
+  syncMobileHeadAction();
   const focusBody = noteFocusBody;
   noteFocusBody = false;
   renderNotesView(host, {

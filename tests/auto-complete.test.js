@@ -55,9 +55,34 @@ test('autoCompletePassedBlocks marca la aparición de hoy en bloques recurrentes
 
   const changed = autoCompletePassedBlocks(data, now);
   assert.equal(changed, true);
-  assert.deepEqual(data.things[0].doneDates, ['2026-12-12']);
+  assert.deepEqual(data.things[0].doneDates, ['2026-12-05', '2026-12-12']);
   assert.equal(data.things[1].struck, true);
   assert.equal(data.things[2].struck, false);
   assert.equal(isBlockTimePassed(data.things[2], '2026-12-12', now), true);
+  assert.equal(autoCompletePassedBlocks(data, now), false);
+});
+
+test('autoCompletePassedBlocks marca días pasados perdidos en bloques recurrentes y respeta autoSkipDates', () => {
+  const now = new Date(2026, 11, 27, 13, 20, 0); // dom 27 dic 2026
+  const data = {
+    things: [
+      {
+        id: 'gymWed',
+        text: 'GYM',
+        kind: 'tarea',
+        day: '2026-12-09',
+        start: 795,
+        minutes: 120,
+        repeat: { unit: 'weekdays', days: [3] }, // miércoles
+        doneDates: ['2026-12-09'],
+        autoSkipDates: ['2026-12-16'],
+        struck: false,
+      },
+    ],
+  };
+
+  const changed = autoCompletePassedBlocks(data, now);
+  assert.equal(changed, true);
+  assert.deepEqual(data.things[0].doneDates, ['2026-12-09', '2026-12-23']);
   assert.equal(autoCompletePassedBlocks(data, now), false);
 });

@@ -79,18 +79,23 @@ export function autoCompletePassedBlocks(data, now = new Date()) {
       continue;
     }
 
-    // Bloque recurrente: marca la aparición de hoy cuando pasa su hora de fin
-    if (D.occursOn(block, today) && nowMin >= endMin && !D.isDone(block, today)) {
-      if (!Array.isArray(block.autoSkipDates) || !block.autoSkipDates.includes(today)) {
+    // Bloque recurrente: marca apariciones ya pasadas (incluidos días previos en los que no se abrió la app)
+    const skipDates = new Set(Array.isArray(block.autoSkipDates) ? block.autoSkipDates : []);
+    const lookbackLimit = D.addDaysYmd(today, -90);
+    const startDay = block.day && block.day > lookbackLimit ? block.day : lookbackLimit;
+    const untilDay = block.repeat?.until && block.repeat.until < today ? block.repeat.until : today;
+    for (let d = startDay; d <= untilDay; d = D.addDaysYmd(d, 1)) {
+      if (d === today && nowMin < endMin) continue;
+      if (skipDates.has(d)) continue;
+      if (D.occursOn(block, d) && !D.isDone(block, d)) {
         block.doneDates ||= [];
-        block.doneDates.push(today);
-        markSubtasksDone(things, block, today, nowIso);
+        block.doneDates.push(d);
+        markSubtasksDone(things, block, d, nowIso);
         changed = true;
       }
     }
 
     // Subtareas de un solo día ya pasadas dentro de un bloque recurrente
-    const skipDates = new Set(Array.isArray(block.autoSkipDates) ? block.autoSkipDates : []);
     for (const sub of things) {
       if (sub.blockId !== block.id || sub.draft || sub.struck || sub.repeat || !sub.day) continue;
       if (sub.day < today && !skipDates.has(sub.day)) {

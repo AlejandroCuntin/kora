@@ -25,6 +25,8 @@
   <img src="screenshots/00-portada-kora-dual-tema.png" alt="Kora: agenda semanal en tema claro y oscuro" width="100%" />
 </p>
 
+https://github.com/user-attachments/assets/fbd482b1-2b45-4bcc-abff-de3059b929c4
+
 <table>
   <tr>
     <td align="center" width="50%">

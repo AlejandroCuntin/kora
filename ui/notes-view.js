@@ -565,6 +565,7 @@ export function renderNotesView(container, ctx) {
     container._noteUndoCleanup();
     container._noteUndoCleanup = null;
   }
+  delete document.documentElement.dataset.noteWriting;
 
   const notes = Array.isArray(data?.notes) ? data.notes : [];
   const activeNote = activeNoteId ? notes.find((n) => n.id === activeNoteId) || null : null;
@@ -587,9 +588,13 @@ export function renderNotesView(container, ctx) {
     const mobileOptsChevron = el('span', 'note-mobile-options-chevron');
     mobileOptsChevron.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
     mobileOptsBtn.append(mobileOptsChevron);
+    mobileOptsBtn.onmousedown = (ev) => ev.preventDefault();
     mobileOptsBtn.onclick = () => {
       const open = topBar.classList.toggle('is-tools-open');
       mobileOptsBtn.setAttribute('aria-expanded', String(open));
+      if (!open && !document.activeElement?.closest?.('.note-editor-canvas')) {
+        delete document.documentElement.dataset.noteWriting;
+      }
     };
 
     const formatGroup = el('div', 'note-format-group');
@@ -1158,9 +1163,37 @@ export function renderNotesView(container, ctx) {
       ev.preventDefault();
       void insertImageFiles(imageFiles);
     };
+    let noteWritingTimer = null;
+    const setNoteWriting = (on) => {
+      if (on) document.documentElement.dataset.noteWriting = 'true';
+      else delete document.documentElement.dataset.noteWriting;
+    };
+    const onNoteFocusIn = (ev) => {
+      if (ev.target?.matches?.('.note-editor-title, .note-line-input, .note-table-cell-input')) {
+        clearTimeout(noteWritingTimer);
+        setNoteWriting(true);
+      }
+    };
+    const onNoteFocusOut = () => {
+      clearTimeout(noteWritingTimer);
+      noteWritingTimer = setTimeout(() => {
+        const active = document.activeElement;
+        const stillInEditor = active && (active.closest?.('.note-editor-canvas') || active.closest?.('.note-editor-bar'));
+        if (!stillInEditor && !topBar.classList.contains('is-tools-open')) {
+          setNoteWriting(false);
+        }
+      }, 120);
+    };
+    wrap.addEventListener('focusin', onNoteFocusIn);
+    wrap.addEventListener('focusout', onNoteFocusOut);
+
     window.addEventListener('keydown', onNoteKeydown, true);
     window.addEventListener('paste', onGlobalPaste);
     container._noteUndoCleanup = () => {
+      clearTimeout(noteWritingTimer);
+      setNoteWriting(false);
+      wrap.removeEventListener('focusin', onNoteFocusIn);
+      wrap.removeEventListener('focusout', onNoteFocusOut);
       window.removeEventListener('keydown', onNoteKeydown, true);
       window.removeEventListener('paste', onGlobalPaste);
       if (lineSelectCleanup) {

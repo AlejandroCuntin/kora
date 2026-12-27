@@ -2251,6 +2251,7 @@ export function renderNotesView(container, ctx) {
 
         const origIds = [...list.querySelectorAll('.note-act-card')].map((n) => n.dataset.noteId);
         const startRect = row.getBoundingClientRect();
+        const dragScale = window.innerWidth <= 768 ? 1.012 : 1.028;
         const startY = ev.clientY;
         let currentDy = 0;
         let moved = false;
@@ -2271,7 +2272,7 @@ export function renderNotesView(container, ctx) {
         row.style.transform = 'translate3d(0, 0, 0) scale(1)';
         row.style.transition = 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, border-color 160ms ease';
         void row.offsetHeight;
-        row.style.transform = 'translate3d(0, 0, 0) scale(1.028)';
+        row.style.transform = `translate3d(0, 0, 0) scale(${dragScale})`;
 
         try { handle.setPointerCapture(ev.pointerId); } catch {}
 
@@ -2280,7 +2281,7 @@ export function renderNotesView(container, ctx) {
           moveEv.preventDefault();
           currentDy = moveEv.clientY - startY;
           row.style.transition = 'box-shadow 160ms ease, border-color 160ms ease';
-          row.style.transform = `translate3d(0, ${currentDy}px, 0) scale(1.028)`;
+          row.style.transform = `translate3d(0, ${currentDy}px, 0) scale(${dragScale})`;
 
           const dragCenterY = startRect.top + currentDy + startRect.height / 2;
 

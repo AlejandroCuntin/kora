@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kora-pwa-v142';
+const CACHE_NAME = 'kora-pwa-v143';
 const ASSETS = [
   './',
   './index.html',
@@ -49,7 +49,11 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {}),
+    caches.open(CACHE_NAME).then((cache) => Promise.all(
+      ASSETS.map((asset) => fetch(new Request(asset, { cache: 'reload' }))
+        .then((res) => (res && res.ok ? cache.put(asset, res) : null))
+        .catch(() => null)),
+    )).catch(() => {}),
   );
   self.skipWaiting();
 });
@@ -63,12 +67,31 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+const CODE_EXT_RE = /\.(?:html|css|js|webmanifest)$/i;
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Stale-While-Revalidate: sirve al instante desde caché local y actualiza en segundo plano.
+  const isDocumentOrCode = event.request.mode === 'navigate'
+    || url.pathname.endsWith('/')
+    || CODE_EXT_RE.test(url.pathname);
+
+  if (isDocumentOrCode) {
+    // Network-First para HTML/CSS/JS: recibe cambios al instante y usa caché si no hay conexión.
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) => fetch(event.request, { cache: 'no-cache' })
+        .then((res) => {
+          if (res && res.ok) cache.put(event.request, res.clone()).catch(() => {});
+          return res;
+        })
+        .catch(() => cache.match(event.request, { ignoreSearch: true }))),
+    );
+    return;
+  }
+
+  // Cache-First con revalidación en segundo plano para fuentes e iconos.
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) => cache.match(event.request, { ignoreSearch: true }).then((cached) => {
       const networkFetch = fetch(event.request)

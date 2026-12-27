@@ -172,6 +172,17 @@ export function mergeAgenda(local, remote, nowMs = Date.now()) {
     mergedDeleted[col] = res.deleted;
   }
 
+  if (Array.isArray(mergedCols.notes) && mergedCols.notes.some((n) => Number.isFinite(n?.order))) {
+    mergedCols.notes = mergedCols.notes
+      .map((note, idx) => ({ note, idx }))
+      .sort((a, b) => {
+        const oa = Number.isFinite(a.note.order) ? a.note.order : Number.MAX_SAFE_INTEGER;
+        const ob = Number.isFinite(b.note.order) ? b.note.order : Number.MAX_SAFE_INTEGER;
+        return oa !== ob ? oa - ob : a.idx - b.idx;
+      })
+      .map((entry) => entry.note);
+  }
+
   const mergedSettings = { ...(local.settings || {}) };
   const remoteSettingsNewer = rMeta.settingsUpdatedAt > lMeta.settingsUpdatedAt;
   if (remoteSettingsNewer && isObj(remote.settings)) {

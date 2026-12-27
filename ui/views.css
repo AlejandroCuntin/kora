@@ -5323,7 +5323,59 @@ select.settings-select:not(.block-category-select) {
 }
 
 .note-act-card {
-  gap: 12px;
+  gap: 10px;
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.note-drag-handle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  margin-left: -4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.note-drag-handle:hover:not(:disabled) {
+  color: var(--ink-soft);
+  background: var(--hover);
+}
+
+.note-drag-handle:active:not(:disabled) {
+  cursor: grabbing;
+  color: var(--ink);
+}
+
+.note-drag-handle:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.notes-reorder-list.is-reordering {
+  user-select: none;
+}
+
+.note-act-card.is-dragging {
+  position: relative;
+  z-index: 5;
+  background: var(--hover);
+  border-color: var(--accent);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.note-act-card.is-dragging .note-drag-handle {
+  cursor: grabbing;
+  color: var(--accent);
 }
 
 .note-row-open {
@@ -7349,12 +7401,19 @@ select.settings-select:not(.block-category-select) {
   .note-act-card {
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 10px;
+    gap: 8px 8px;
+  }
+
+  .note-act-card .note-drag-handle {
+    width: 28px;
+    height: 32px;
+    margin-left: -6px;
   }
 
   .note-act-card .note-row-open {
-    flex: 1 1 100%;
-    width: 100%;
+    flex: 1 1 calc(100% - 40px);
+    width: auto;
+    min-width: 0;
     gap: 9px;
   }
 

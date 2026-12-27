@@ -571,6 +571,7 @@ export function renderNotesView(container, ctx) {
     onEditDialog,
     onUpdateNote,
     onDeleteNote,
+    onReorderNotes,
     onConfirmDeleteImage,
     onConfirmDeleteTable,
   } = ctx;
@@ -2211,12 +2212,109 @@ export function renderNotesView(container, ctx) {
   if (!notes.length) {
     section.append(el('p', 'tasks-empty', 'Todavía no tienes notas. Pulsa «+ Nueva nota» para crear tu primer archivo.'));
   } else {
-    const list = el('div', 'act-list-table');
+    const orderedNotes = notes
+      .map((note, idx) => ({ note, idx }))
+      .sort((a, b) => {
+        const oa = Number.isFinite(a.note.order) ? a.note.order : Number.MAX_SAFE_INTEGER;
+        const ob = Number.isFinite(b.note.order) ? b.note.order : Number.MAX_SAFE_INTEGER;
+        return oa !== ob ? oa - ob : a.idx - b.idx;
+      })
+      .map((entry) => entry.note);
+
+    const GRIP_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="3.5" r="1.25"/><circle cx="10.5" cy="3.5" r="1.25"/><circle cx="5.5" cy="8" r="1.25"/><circle cx="10.5" cy="8" r="1.25"/><circle cx="5.5" cy="12.5" r="1.25"/><circle cx="10.5" cy="12.5" r="1.25"/></svg>';
+    const list = el('div', 'act-list-table notes-reorder-list');
     list.setAttribute('role', 'list');
-    for (const note of notes) {
+
+    const attachDragReorder = (handle, row) => {
+      handle.addEventListener('pointerdown', (ev) => {
+        if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+        ev.preventDefault();
+        ev.stopPropagation();
+
+        const origIds = [...list.querySelectorAll('.note-act-card')].map((n) => n.dataset.noteId);
+        let moved = false;
+        let active = true;
+
+        row.classList.add('is-dragging');
+        list.classList.add('is-reordering');
+        try { handle.setPointerCapture(ev.pointerId); } catch {}
+
+        const onMove = (moveEv) => {
+          if (!active) return;
+          moveEv.preventDefault();
+          const y = moveEv.clientY;
+
+          // Auto-scroll suave si nos acercamos al borde superior o inferior
+          const scrollParent = container.closest('.view-panel') || wrap;
+          if (scrollParent && scrollParent.getBoundingClientRect) {
+            const sr = scrollParent.getBoundingClientRect();
+            if (y < sr.top + 48) scrollParent.scrollTop -= 8;
+            else if (y > sr.bottom - 48) scrollParent.scrollTop += 8;
+          }
+
+          const siblings = [...list.querySelectorAll('.note-act-card')].filter((elItem) => elItem !== row);
+          for (const sib of siblings) {
+            const rect = sib.getBoundingClientRect();
+            const mid = rect.top + rect.height / 2;
+            const rowIsBefore = Boolean(row.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_FOLLOWING);
+            if (rowIsBefore && y > mid) {
+              sib.after(row);
+              moved = true;
+              break;
+            }
+            if (!rowIsBefore && y < mid) {
+              sib.before(row);
+              moved = true;
+              break;
+            }
+          }
+        };
+
+        const finish = (cancelled = false) => {
+          if (!active) return;
+          active = false;
+          row.classList.remove('is-dragging');
+          list.classList.remove('is-reordering');
+          handle.removeEventListener('pointermove', onMove);
+          handle.removeEventListener('pointerup', onUp);
+          handle.removeEventListener('pointercancel', onCancel);
+          try { handle.releasePointerCapture(ev.pointerId); } catch {}
+
+          if (cancelled) {
+            // Restaurar orden original si se canceló
+            const byId = new Map([...list.querySelectorAll('.note-act-card')].map((n) => [n.dataset.noteId, n]));
+            for (const id of origIds) {
+              const node = byId.get(id);
+              if (node) list.append(node);
+            }
+            return;
+          }
+          const newIds = [...list.querySelectorAll('.note-act-card')].map((n) => n.dataset.noteId);
+          const changed = moved && newIds.some((id, idx) => id !== origIds[idx]);
+          if (changed) onReorderNotes?.(newIds);
+        };
+
+        const onUp = () => finish(false);
+        const onCancel = () => finish(true);
+
+        handle.addEventListener('pointermove', onMove);
+        handle.addEventListener('pointerup', onUp);
+        handle.addEventListener('pointercancel', onCancel);
+      });
+    };
+
+    for (const note of orderedNotes) {
       const row = el('article', 'act-card note-act-card');
       row.setAttribute('role', 'listitem');
       row.dataset.noteId = note.id;
+
+      const dragHandle = el('button', 'note-drag-handle');
+      dragHandle.type = 'button';
+      dragHandle.innerHTML = GRIP_SVG;
+      dragHandle.title = 'Arrastrar para reordenar';
+      dragHandle.setAttribute('aria-label', `Reordenar «${note.title || 'Sin título'}»`);
+      if (orderedNotes.length > 1) attachDragReorder(dragHandle, row);
+      else dragHandle.disabled = true;
 
       const noteType = getNoteType(note.icon);
       const openBtn = el('button', 'note-row-open');
@@ -2253,7 +2351,7 @@ export function renderNotesView(container, ctx) {
       };
       actions.append(editBtn, delBtn);
 
-      row.append(openBtn, meta, actions);
+      row.append(dragHandle, openBtn, meta, actions);
       list.append(row);
     }
     section.append(list);

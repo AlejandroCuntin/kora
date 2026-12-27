@@ -1152,7 +1152,9 @@ function openNoteDialog(existingNote = null) {
         renderNotes();
       }
     } else {
+      const maxOrder = data.notes.reduce((m, n, idx) => Math.max(m, Number.isFinite(n.order) ? n.order : idx), -1);
       const note = createNoteRecord({ id: uid(), title, color, icon: chosenIcon });
+      note.order = maxOrder + 1;
       data.notes.push(note);
       save();
       activeNoteId = note.id;
@@ -1222,6 +1224,32 @@ function renderNotes() {
       }
     },
     onDeleteNote: (note) => confirmDeleteNote(note),
+    onReorderNotes: (orderedIds) => {
+      if (!Array.isArray(orderedIds) || !Array.isArray(data.notes)) return;
+      const byId = new Map(data.notes.map((n) => [n.id, n]));
+      const nextNotes = [];
+      const seen = new Set();
+      for (const id of orderedIds) {
+        const note = byId.get(id);
+        if (note && !seen.has(id)) {
+          seen.add(id);
+          nextNotes.push(note);
+        }
+      }
+      for (const note of data.notes) {
+        if (!seen.has(note.id)) nextNotes.push(note);
+      }
+      const nowIso = new Date().toISOString();
+      nextNotes.forEach((note, idx) => {
+        if (note.order !== idx) {
+          note.order = idx;
+          note.updatedAt = nowIso;
+        }
+      });
+      data.notes = nextNotes;
+      save();
+      renderNotes();
+    },
     onConfirmDeleteImage: (onConfirm) => {
       confirmRemoval({
         title: '¿Eliminar esta imagen?',

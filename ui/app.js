@@ -1230,6 +1230,14 @@ function renderNotes() {
         onConfirm,
       });
     },
+    onConfirmDeleteTable: (onConfirm) => {
+      confirmRemoval({
+        title: '¿Eliminar esta tabla?',
+        message: 'Se eliminará la tabla y todo su contenido.',
+        label: 'Eliminar tabla',
+        onConfirm,
+      });
+    },
   });
 }
 

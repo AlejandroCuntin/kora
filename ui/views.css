@@ -6445,6 +6445,20 @@ select.settings-select:not(.block-category-select) {
   opacity: 0.42;
 }
 
+.note-table-top {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-bottom: -2px;
+  opacity: 0.55;
+  transition: opacity 130ms ease;
+}
+
+.note-table-wrap:hover .note-table-top,
+.note-table-wrap:focus-within .note-table-top {
+  opacity: 1;
+}
+
 .note-table-actions {
   display: flex;
   align-items: center;
@@ -6478,15 +6492,17 @@ select.settings-select:not(.block-category-select) {
 }
 
 .note-table-rm-btn {
-  margin-left: auto;
-  width: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
   padding: 0;
-  font-size: 14px;
-  line-height: 1;
 }
 
 .note-table-rm-btn:hover {
   color: var(--lacre);
+  background: color-mix(in srgb, var(--lacre) 10%, var(--paper));
   border-color: color-mix(in srgb, var(--lacre) 42%, transparent);
 }
 

@@ -558,6 +558,7 @@ export function renderNotesView(container, ctx) {
     onUpdateNote,
     onDeleteNote,
     onConfirmDeleteImage,
+    onConfirmDeleteTable,
   } = ctx;
 
   if (container._noteUndoCleanup) {
@@ -1660,18 +1661,31 @@ export function renderNotesView(container, ctx) {
             actions.append(rmColBtn);
           }
 
-          const rmTableBtn = el('button', 'note-table-act-btn note-table-rm-btn', '×');
+          const tableTop = el('div', 'note-table-top');
+          const rmTableBtn = el('button', 'note-table-act-btn note-table-rm-btn');
           rmTableBtn.type = 'button';
           rmTableBtn.title = 'Eliminar tabla';
           rmTableBtn.setAttribute('aria-label', 'Eliminar tabla');
-          rmTableBtn.onclick = () => {
-            lines.splice(idx, 1);
+          rmTableBtn.innerHTML = TRASH_SVG;
+          const targetTable = line;
+          const doDeleteTable = () => {
+            const curIdx = lines.indexOf(targetTable);
+            if (curIdx === -1) return;
+            lines.splice(curIdx, 1);
+            if (!lines.length) lines.push({ type: 'text', checked: false, text: '' });
             persistLines(true);
-            renderLines(Math.max(0, idx - 1), 'end');
+            renderLines(Math.max(0, curIdx - 1), 'end');
           };
-          actions.append(rmTableBtn);
+          rmTableBtn.onclick = () => {
+            if (typeof onConfirmDeleteTable === 'function') {
+              onConfirmDeleteTable(doDeleteTable);
+            } else {
+              doDeleteTable();
+            }
+          };
+          tableTop.append(rmTableBtn);
 
-          tableCard.append(tableEl, actions);
+          tableCard.append(tableTop, tableEl, actions);
           linesHost.append(tableCard);
           return;
         }

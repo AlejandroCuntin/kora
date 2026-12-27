@@ -93,20 +93,21 @@ Kora nace para organizar tu semana sin suscripciones, sin ruido visual y sin dep
 - **App de escritorio (Windows) + PWA móvil instalable**: arranque instantáneo desde caché offline, interfaz adaptada al pulgar, tema oscuro/claro y paletas ámbar o azul.
 - **Local-first con copias automáticas**: tus datos se guardan en local en tu dispositivo con copias diarias automáticas.
 
-### Kora o Notion: ¿cuál encaja mejor contigo?
+### Organiza la semana sin montar un sistema entero
 
-| | **Kora** | **Notion** |
+Notion, Todoist, Google Calendar, Trello y TickTick resuelven problemas distintos. Kora va directa a uno: **ver tu semana, reservar tiempo para lo importante y tener horario, tareas y notas juntos**. Sin construir un espacio de trabajo primero. Sin depender de la nube para abrir tu agenda. Sin pagar una suscripción a Kora.
+
+| Si estás mirando… | Es especialmente bueno para… | Lo que Kora te da para planificar tu semana |
 | --- | --- | --- |
-| **Enfoque** | Agenda personal para planificar la semana. | Espacio de trabajo amplio para documentos, wikis, proyectos y bases de datos. |
-| **Organización del tiempo** | Horario integrado en vistas de Día, Semana y Mes, con tareas ligadas a cada bloque. | Puedes organizar tareas en bases de datos y usar Notion Calendar. |
-| **Uso sin conexión** | La agenda se guarda localmente. La app de Windows funciona sin conexión; la PWA móvil queda disponible offline después de su primera carga. | Permite descargar páginas en las apps de escritorio y móvil. La descarga automática de páginas recientes y favoritas está disponible en planes de pago; no hay modo offline en el navegador web. |
-| **Puesta en marcha** | El horario, las tareas, las categorías y las notas ya vienen integrados. | Sus páginas y bases de datos permiten crear espacios de trabajo muy flexibles. |
-| **Datos y sincronización** | Cada dispositivo funciona localmente. Sincronizar PC y móvil es opcional, requiere internet y se configura con tu propio proyecto de Supabase. | Mantiene el espacio de trabajo conectado y sincronizado; su modo offline usa páginas descargadas en cada dispositivo. |
-| **Código y coste** | Código abierto con licencia MIT y sin suscripción de Kora. | Tiene un plan gratuito y planes de pago con funciones adicionales. |
+| **Notion** | Documentos, wikis, bases de datos y espacios de trabajo flexibles. | Horario de Día, Semana y Mes ya preparado, tareas ligadas a cada bloque y notas en la misma agenda. Tus datos se guardan localmente; en Notion, el modo offline usa páginas descargadas en sus apps de escritorio y móvil. |
+| **Todoist** | Capturar y organizar tareas y proyectos. Su vista de calendario está incluida en Pro y Business. | El horario semanal es el centro de la app: colocas bloques con hora, les vinculas tareas y sigues tu plan desde PC o móvil. |
+| **Google Calendar** | Eventos, reuniones y tareas con fecha dentro del calendario. | Además del horario, reúne pendientes por bloque, categorías y notas Markdown en una agenda personal local-first. |
+| **Trello** | Tableros, tarjetas y flujos de trabajo visuales para proyectos. | Una vista semanal por horas para decidir cuándo harás cada cosa, con tareas y notas a mano. |
+| **TickTick** | Tareas, calendario, hábitos y herramientas de enfoque. | Una agenda más centrada: tus datos viven en el dispositivo y sincronizas PC con móvil solo si lo configuras. Código abierto con licencia MIT. |
 
-**En resumen:** Kora encaja si quieres abrir una agenda semanal lista para usar, que funcione localmente y reúna horario, tareas y notas. Notion encaja si buscas un espacio de trabajo flexible para documentos, wikis, bases de datos y colaboración.
+**La diferencia de Kora:** no es una lista de tareas a la que le añadieron una fecha; es tu semana completa con horario, pendientes y notas en contexto. Puedes usarla sin conexión después de instalar la app de Windows o cargar la PWA móvil por primera vez. Si activas la sincronización entre dispositivos, esa parte sí necesita internet.
 
-<sub>Fuentes: [modo offline de Notion](https://www.notion.com/help/use-pages-offline) · [producto Notion](https://www.notion.com/product/notion) · [planes de Notion](https://www.notion.com/pricing)</sub>
+<sub>Fuentes de funciones: [Notion offline](https://www.notion.com/help/use-pages-offline) · [Todoist calendario](https://www.todoist.com/help/todoist/features/use-the-calendar-layout-in-todoist) · [Google Calendar tareas](https://support.google.com/calendar/answer/9901136) · [Trello tableros](https://trello.com/en/guide/trello-101) · [TickTick funciones](https://ticktick.com/features)</sub>
 
 ---
 

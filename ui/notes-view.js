@@ -676,6 +676,14 @@ export function renderNotesView(container, ctx) {
       onInsertTable?.(r, c);
     };
 
+    const pickFromPoint = (clientX, clientY) => {
+      const rect = pickerGrid.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const c = Math.max(1, Math.min(TABLE_MAX_COLS, Math.ceil(((clientX - rect.left) / rect.width) * TABLE_MAX_COLS)));
+      const r = Math.max(1, Math.min(TABLE_MAX_ROWS, Math.ceil(((clientY - rect.top) / rect.height) * TABLE_MAX_ROWS)));
+      return { r, c };
+    };
+
     for (let r = 1; r <= TABLE_MAX_ROWS; r += 1) {
       for (let c = 1; c <= TABLE_MAX_COLS; c += 1) {
         const cell = el('button', 'note-table-cell-opt');
@@ -684,15 +692,6 @@ export function renderNotesView(container, ctx) {
         cell.dataset.c = String(c);
         cell.setAttribute('aria-label', `Tabla de ${r} filas por ${c} columnas`);
         cell.onmouseenter = () => updateGridHighlight(r, c);
-        cell.onmousedown = (ev) => {
-          ev.preventDefault();
-          isDraggingGrid = true;
-          updateGridHighlight(r, c);
-        };
-        cell.onmouseup = (ev) => {
-          ev.preventDefault();
-          if (isDraggingGrid) commitTablePick(r, c);
-        };
         cell.onclick = (ev) => {
           ev.stopPropagation();
           commitTablePick(r, c);
@@ -701,6 +700,33 @@ export function renderNotesView(container, ctx) {
         pickerGrid.append(cell);
       }
     }
+
+    pickerGrid.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      isDraggingGrid = true;
+      pickerGrid.setPointerCapture?.(ev.pointerId);
+      const hit = pickFromPoint(ev.clientX, ev.clientY);
+      if (hit) updateGridHighlight(hit.r, hit.c);
+    });
+    pickerGrid.addEventListener('pointermove', (ev) => {
+      if (!isDraggingGrid) return;
+      ev.preventDefault();
+      const hit = pickFromPoint(ev.clientX, ev.clientY);
+      if (hit) updateGridHighlight(hit.r, hit.c);
+    });
+    pickerGrid.addEventListener('pointerup', (ev) => {
+      if (!isDraggingGrid) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const hit = pickFromPoint(ev.clientX, ev.clientY);
+      if (hit) updateGridHighlight(hit.r, hit.c);
+      isDraggingGrid = false;
+      commitTablePick(pickRows, pickCols);
+    });
+    pickerGrid.addEventListener('pointercancel', () => {
+      isDraggingGrid = false;
+    });
     updateGridHighlight(2, 2);
     tablePicker.append(pickerGrid, pickerLabel);
 
@@ -1778,12 +1804,18 @@ export function renderNotesView(container, ctx) {
           return;
         }
 
+        const isTrailingAfterTable = idx === lines.length - 1
+          && line.type === 'text'
+          && !line.text
+          && idx > 0
+          && lines[idx - 1]?.type === 'table';
         const cls = [
           'note-line',
           line.type === 'todo' ? 'is-todo' : '',
           line.type === 'heading' ? 'is-heading' : '',
           line.type === 'bullet' ? 'is-bullet' : '',
           line.checked ? 'is-checked' : '',
+          isTrailingAfterTable ? 'is-trailing-after-table' : '',
         ].filter(Boolean).join(' ');
         const row = el('div', cls);
         row.dataset.lineIdx = String(idx);
@@ -2001,11 +2033,11 @@ export function renderNotesView(container, ctx) {
       const insertAt = focusedIndex >= 0 && focusedIndex < lines.length ? focusedIndex + 1 : lines.length;
       const cur = lines[focusedIndex];
       if (cur && cur.type === 'text' && !cur.text.trim()) {
-        lines.splice(focusedIndex, 1, tableBlock, { type: 'text', checked: false, text: '' });
+        lines.splice(focusedIndex, 1, tableBlock);
         persistLines(true);
         renderLines(null, 'end', { lineIdx: focusedIndex, title: true });
       } else {
-        lines.splice(insertAt, 0, tableBlock, { type: 'text', checked: false, text: '' });
+        lines.splice(insertAt, 0, tableBlock);
         persistLines(true);
         renderLines(null, 'end', { lineIdx: insertAt, title: true });
       }

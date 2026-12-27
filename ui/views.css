@@ -5519,10 +5519,10 @@ select.settings-select:not(.block-category-select) {
   background: var(--paper-2);
   border: 1px solid var(--rule);
   border-radius: 12px;
-  padding: 22px 28px 14px;
+  padding: 20px 26px 12px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-height: 0;
 }
 
@@ -5669,8 +5669,12 @@ select.settings-select:not(.block-category-select) {
   flex-direction: column;
   gap: 6px;
   min-height: 0;
-  padding: 4px 0 4px;
+  padding: 4px 0 0;
   cursor: text;
+}
+
+.note-line.is-trailing-after-table:not(:focus-within) {
+  display: none;
 }
 
 .note-line {
@@ -6351,6 +6355,8 @@ select.settings-select:not(.block-category-select) {
   display: grid;
   grid-template-columns: repeat(6, 20px);
   gap: 4px;
+  touch-action: none;
+  user-select: none;
 }
 
 .note-table-cell-opt {
@@ -7280,6 +7286,16 @@ select.settings-select:not(.block-category-select) {
   .note-editor-bar .note-table-picker {
     right: 0;
     left: auto;
+  }
+
+  .note-table-grid {
+    grid-template-columns: repeat(6, 26px);
+    gap: 5px;
+  }
+
+  .note-table-cell-opt {
+    width: 26px;
+    height: 26px;
   }
 
   .note-editor-canvas {

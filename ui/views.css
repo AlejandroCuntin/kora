@@ -7438,6 +7438,47 @@ select.settings-select:not(.block-category-select) {
     margin-left: auto;
   }
 
+  /* Iconos de editar y papelera ligeramente más grandes y cómodos al tacto en móvil */
+  .task-subdel,
+  .task-clean-row .task-subdel {
+    width: 34px;
+    height: 34px;
+    opacity: 0.85;
+  }
+
+  .task-subdel svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .act-actions {
+    gap: 8px;
+  }
+
+  .act-actions .task-action {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  .act-actions .trash-icon-btn {
+    width: 36px;
+    height: 36px;
+    opacity: 0.85;
+  }
+
+  .act-actions .trash-icon-btn svg,
+  .note-editor-del svg,
+  .note-table-del-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .note-table-del-btn {
+    width: 32px;
+    height: 32px;
+  }
+
   .note-line-input {
     font-size: 15.5px;
     line-height: 1.65;

@@ -2225,14 +2225,14 @@ export function renderNotesView(container, ctx) {
     const list = el('div', 'act-list-table notes-reorder-list');
     list.setAttribute('role', 'list');
 
-    const animateSiblingsFlip = (mutateDom) => {
+    const animateSiblingsFlip = (mutateDom, zoom = 1) => {
       const siblings = [...list.querySelectorAll('.note-act-card:not(.is-dragging)')];
       const before = new Map(siblings.map((s) => [s, s.getBoundingClientRect().top]));
       mutateDom();
       for (const s of siblings) {
         const oldTop = before.get(s);
         const newTop = s.getBoundingClientRect().top;
-        const delta = oldTop - newTop;
+        const delta = (oldTop - newTop) / zoom;
         if (Math.abs(delta) < 0.5) continue;
         s.style.transition = 'none';
         s.style.transform = `translate3d(0, ${delta}px, 0)`;
@@ -2250,6 +2250,8 @@ export function renderNotesView(container, ctx) {
         ev.stopPropagation();
 
         const origIds = [...list.querySelectorAll('.note-act-card')].map((n) => n.dataset.noteId);
+        const appEl = document.getElementById('app');
+        const zoom = (appEl && parseFloat(getComputedStyle(appEl).zoom)) || 1;
         const startRect = row.getBoundingClientRect();
         const dragScale = window.innerWidth <= 768 ? 1.012 : 1.028;
         const startY = ev.clientY;
@@ -2258,15 +2260,15 @@ export function renderNotesView(container, ctx) {
         let active = true;
 
         const placeholder = el('div', 'note-drop-placeholder');
-        placeholder.style.height = `${startRect.height}px`;
+        placeholder.style.height = `${startRect.height / zoom}px`;
         row.after(placeholder);
 
         row.classList.add('is-dragging');
         list.classList.add('is-reordering');
         row.style.position = 'fixed';
-        row.style.left = `${startRect.left}px`;
-        row.style.top = `${startRect.top}px`;
-        row.style.width = `${startRect.width}px`;
+        row.style.left = `${startRect.left / zoom}px`;
+        row.style.top = `${startRect.top / zoom}px`;
+        row.style.width = `${startRect.width / zoom}px`;
         row.style.margin = '0';
         row.style.zIndex = '1000';
         row.style.transform = 'translate3d(0, 0, 0) scale(1)';
@@ -2279,11 +2281,12 @@ export function renderNotesView(container, ctx) {
         const onMove = (moveEv) => {
           if (!active) return;
           moveEv.preventDefault();
-          currentDy = moveEv.clientY - startY;
+          const rawDy = moveEv.clientY - startY;
+          currentDy = rawDy / zoom;
           row.style.transition = 'box-shadow 160ms ease, border-color 160ms ease';
           row.style.transform = `translate3d(0, ${currentDy}px, 0) scale(${dragScale})`;
 
-          const dragCenterY = startRect.top + currentDy + startRect.height / 2;
+          const dragCenterY = startRect.top + rawDy + startRect.height / 2;
 
           // Auto-scroll suave si nos acercamos al borde superior o inferior
           const scrollParent = container.closest('.view-panel') || wrap;
@@ -2299,12 +2302,12 @@ export function renderNotesView(container, ctx) {
             const mid = rect.top + rect.height / 2;
             const phIsBefore = Boolean(placeholder.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_FOLLOWING);
             if (phIsBefore && dragCenterY > mid) {
-              animateSiblingsFlip(() => sib.after(placeholder));
+              animateSiblingsFlip(() => sib.after(placeholder), zoom);
               moved = true;
               break;
             }
             if (!phIsBefore && dragCenterY < mid) {
-              animateSiblingsFlip(() => sib.before(placeholder));
+              animateSiblingsFlip(() => sib.before(placeholder), zoom);
               moved = true;
               break;
             }
@@ -2348,8 +2351,8 @@ export function renderNotesView(container, ctx) {
           }
 
           const targetRect = placeholder.getBoundingClientRect();
-          const dropDx = targetRect.left - startRect.left;
-          const dropDy = targetRect.top - startRect.top;
+          const dropDx = (targetRect.left - startRect.left) / zoom;
+          const dropDy = (targetRect.top - startRect.top) / zoom;
           row.classList.add('is-settling');
           row.style.transition = 'transform 190ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 190ms ease, border-color 190ms ease';
           row.style.transform = `translate3d(${dropDx}px, ${dropDy}px, 0) scale(1)`;

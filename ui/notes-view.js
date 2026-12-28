@@ -1827,6 +1827,13 @@ export function renderNotesView(container, ctx) {
           startLineSelectionDrag(ev, idx, { fromEmptyCanvas: false });
         };
 
+        row.onclick = (ev) => {
+          if (justFinishedMultiDrag || ev.target.closest('button') || ev.target === input) return;
+          input.focus();
+          const len = input.value.length;
+          input.setSelectionRange(len, len);
+        };
+
         if (line.type === 'todo') {
           const checkBtn = el('button', `note-check-box${line.checked ? ' is-checked' : ''}`);
           checkBtn.type = 'button';
@@ -2152,9 +2159,16 @@ export function renderNotesView(container, ctx) {
       }
     });
 
+    const isEmptyCanvasTarget = (target) => {
+      if (!target || !(target instanceof Element)) return false;
+      if (target === canvas || target === linesHost || target === linesStage) return true;
+      return canvas.contains(target)
+        && !target.closest('.note-line, .note-line-divider, .note-table-wrap, .note-image-block, .note-editor-title-wrap, button, input, textarea, select, a');
+    };
+
     let canvasMouseDownEmpty = false;
     canvas.onmousedown = (ev) => {
-      canvasMouseDownEmpty = ev.target === canvas || ev.target === linesHost || ev.target === linesStage;
+      canvasMouseDownEmpty = isEmptyCanvasTarget(ev.target);
       if (canvasMouseDownEmpty) {
         clearMultiSelection();
         startLineSelectionDrag(ev, null, { fromEmptyCanvas: true });
@@ -2165,7 +2179,7 @@ export function renderNotesView(container, ctx) {
         canvasMouseDownEmpty = false;
         return;
       }
-      if (canvasMouseDownEmpty && (ev.target === canvas || ev.target === linesHost || ev.target === linesStage)) {
+      if (isEmptyCanvasTarget(ev.target)) {
         let lastFlowIdx = lines.length - 1;
         while (lastFlowIdx >= 0 && lines[lastFlowIdx].type === 'image') lastFlowIdx -= 1;
         const tail = lastFlowIdx >= 0 ? lines[lastFlowIdx] : null;

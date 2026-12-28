@@ -5866,8 +5866,8 @@ select.settings-select:not(.block-category-select) {
   cursor: text;
 }
 
-.note-line.is-trailing-after-table:not(:focus-within) {
-  display: none;
+.note-line.is-trailing-after-table {
+  min-height: 26px;
 }
 
 .note-line {

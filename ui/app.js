@@ -1333,8 +1333,16 @@ function render() {
 }
 
 function focusResult(node) {
-  node?.scrollIntoView({ block: 'center', inline: 'nearest' });
-  node?.focus({ preventScroll: true });
+  if (!node) return;
+  if (!node.hasAttribute('tabindex') && !['BUTTON', 'A', 'INPUT', 'TEXTAREA', 'SELECT', 'SUMMARY'].includes(node.tagName)) {
+    node.tabIndex = -1;
+  }
+  node.scrollIntoView({ block: 'center', inline: 'nearest' });
+  node.focus({ preventScroll: true });
+  node.classList.remove('is-search-highlight');
+  void node.offsetWidth;
+  node.classList.add('is-search-highlight');
+  setTimeout(() => node.classList.remove('is-search-highlight'), 1400);
 }
 
 function openAgendaTask(id) {
@@ -1403,7 +1411,7 @@ function renderSearch() {
   const message = $('#searchStatusMessage');
   const list = $('#searchResults');
   list.replaceChildren();
-  if (!query.trim() && type === 'all' && status === 'all') {
+  if (!query.trim() && type === 'all' && status === 'active') {
     message.textContent = 'Escribe lo que recuerdas o selecciona un filtro.';
     return;
   }
@@ -1429,12 +1437,14 @@ function renderSearch() {
       row.append(details);
     } else {
       target.type = 'button';
+      if (result.notes) target.append(el('span', 'finder-note', String(result.notes)));
       target.onclick = () => openSearchResult(result);
       row.append(target);
     }
-    if (result.notes && !previewOnly) row.append(el('p', 'finder-note', String(result.notes)));
     list.append(row);
   }
+  const firstBtn = list.querySelector('button.overview-result');
+  if (firstBtn) firstBtn.classList.add('is-active-result');
   if (results.length > searchLimit) {
     const row = el('li', 'finder-more');
     const more = el('button', 'add-cancel-btn', 'Mostrar más resultados');
@@ -1453,6 +1463,7 @@ function renderSearch() {
 function openSearch() {
   const dialog = $('#searchDialog');
   if (document.querySelector('dialog[open]')) return;
+  $('#searchStatus').value = 'active';
   renderSearch();
   dialog.showModal();
   $('#agendaQuery').select();
@@ -2637,6 +2648,22 @@ function wire() {
       renderSearch();
     });
   }
+  $('#agendaQuery').addEventListener('keydown', (ev) => {
+    const items = [...$('#searchResults').querySelectorAll('button.overview-result')];
+    if (!items.length) return;
+    const curIdx = items.findIndex((b) => b.classList.contains('is-active-result'));
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      ev.preventDefault();
+      const nextIdx = ev.key === 'ArrowDown'
+        ? (curIdx < items.length - 1 ? curIdx + 1 : 0)
+        : (curIdx > 0 ? curIdx - 1 : items.length - 1);
+      items.forEach((b, i) => b.classList.toggle('is-active-result', i === nextIdx));
+      items[nextIdx]?.scrollIntoView({ block: 'nearest' });
+    } else if (ev.key === 'Enter') {
+      ev.preventDefault();
+      (items[curIdx >= 0 ? curIdx : 0])?.click();
+    }
+  });
   const addBlock = () => addModal.open({ day: activeTab === 'schedule' ? viewDate : todayStr(), start: null });
   $('#newBlockBtn').onclick = addBlock;
   $('#undoBtn').onclick = undoLastAction;

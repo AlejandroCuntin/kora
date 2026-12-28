@@ -9032,6 +9032,23 @@ select.settings-select:not(.block-category-select) {
   background: linear-gradient(135deg, #111111 50%, #f2f2f2 50%);
 }
 
+.finder-results .overview-result {
+  flex-wrap: wrap;
+}
+.finder-results .overview-result .finder-note {
+  flex: 1 1 100%;
+  margin: 4px 0 0;
+  text-align: left;
+}
+.finder-results .overview-result.is-active-result {
+  background: var(--hover);
+  border-color: var(--edge);
+}
+.is-search-highlight {
+  box-shadow: 0 0 0 2px var(--accent) !important;
+  transition: box-shadow 300ms ease;
+}
+
 /* --- Etiqueta de fecha límite en Tareas --- */
 .task-due-tag {
   display: inline-flex;

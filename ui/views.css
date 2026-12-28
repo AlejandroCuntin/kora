@@ -8508,12 +8508,42 @@ select.settings-select:not(.block-category-select) {
 }
 
 
-/* --- Estilo unificado de tarjetas (Opción 1: barra lateral + título en color + siglas tintadas) --- */
-.subject-act-card {
+/* --- Estilo unificado de tarjetas (PC y móvil: tarjetas individuales con barra lateral de color) --- */
+.act-list-table,
+.task-block-groups,
+.tasks-list,
+:root[data-theme="light"] .act-list-table,
+:root[data-theme="light"] .task-block-groups,
+:root[data-theme="light"] .tasks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.act-list-table .act-card.note-act-card,
+.act-list-table .act-card.subject-act-card {
   position: relative;
+  border: 1px solid var(--rule);
   border-radius: 13px;
-  padding: 12px 12px 12px 18px;
+  background: var(--paper-2);
+  padding: 13px 14px 13px 20px;
   overflow: hidden;
+}
+.act-list-table .act-card.note-act-card + .act-card.note-act-card,
+.act-list-table .act-card.subject-act-card + .act-card.subject-act-card {
+  border-top: 1px solid var(--rule);
+}
+.act-list-table .act-card.note-act-card:hover,
+.act-list-table .act-card.subject-act-card:hover {
+  background: color-mix(in srgb, var(--hover) 45%, var(--paper-2));
+}
+.act-list-table .act-card.note-act-card.is-dragging {
+  background: var(--raised);
+  border-color: var(--edge);
 }
 .subject-act-card::before {
   content: "";
@@ -8543,17 +8573,7 @@ select.settings-select:not(.block-category-select) {
   background: color-mix(in srgb, var(--act-color, var(--blk-color, var(--accent))) 15%, transparent);
   border: 1px solid color-mix(in srgb, var(--act-color, var(--blk-color, var(--accent))) 32%, transparent);
 }
-.task-block-groups,
-.tasks-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  overflow: visible;
-}
-.task-block-group {
+.task-block-groups .task-block-group {
   position: relative;
   border: 1px solid var(--rule);
   border-radius: 13px;
@@ -8561,10 +8581,10 @@ select.settings-select:not(.block-category-select) {
   padding-left: 4px;
   overflow: hidden;
 }
-.task-block-group + .task-block-group {
+.task-block-groups .task-block-group + .task-block-group {
   border-top: 1px solid var(--rule);
 }
-.task-block-group::before {
+.task-block-groups .task-block-group::before {
   content: "";
   position: absolute;
   left: 0;
@@ -8575,15 +8595,15 @@ select.settings-select:not(.block-category-select) {
   background: var(--blk-color, var(--accent));
   opacity: 1;
 }
-.task-block-group .task-block-head {
+.task-block-groups .task-block-group .task-block-head {
   padding: 12px 14px 12px 16px;
 }
-.task-block-group .task-block-title {
+.task-block-groups .task-block-group .task-block-title {
   font-size: 15px;
   font-weight: 600;
   color: var(--blk-color, var(--ink));
 }
-.task-block-group .task-title-line {
+.task-block-groups .task-block-group .task-title-line {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -8594,7 +8614,7 @@ select.settings-select:not(.block-category-select) {
   border: 1px solid var(--rule);
   border-radius: 13px;
   background: var(--paper-2);
-  padding: 11px 12px 11px 18px;
+  padding: 12px 14px 12px 20px;
   overflow: hidden;
 }
 .tasks-list .task-clean-row + .task-clean-row {

@@ -17,6 +17,7 @@ const el = (tag, cls = '', txt) => {
 };
 
 const TRASH_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
+const CALENDAR_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>';
 
 export function renderSubjectsSection(container, { subjects, things = [], today = D.ymd(new Date()), onSave, onToggleActive, onDelete }) {
   const prevHiddenOpen = container.querySelector('.act-hidden-details')?.open ?? false;
@@ -232,7 +233,12 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
     body.append(titleLine);
 
     const metaText = untilMeta(s, isHidden);
-    const meta = metaText ? el('span', 'act-meta-right', metaText) : null;
+    let meta = null;
+    if (metaText) {
+      meta = el('span', 'act-meta-right act-until-meta');
+      meta.innerHTML = CALENDAR_SVG;
+      meta.append(document.createTextNode(metaText));
+    }
 
     const actions = el('div', 'act-actions');
     const edit = el('button', 'task-action act-edit-btn', 'Editar');

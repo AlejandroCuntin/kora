@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kora-pwa-v181';
+const CACHE_NAME = 'kora-pwa-v182';
 const ASSETS = [
   './',
   './index.html',

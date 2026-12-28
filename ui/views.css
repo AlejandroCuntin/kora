@@ -8832,7 +8832,33 @@ select.settings-select:not(.block-category-select) {
   flex: none;
 }
 
+.category-dialog-toggle {
+  display: none;
+}
+
+.act-until-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--graphite);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--paper) 65%, var(--paper-2));
+  border: 1px solid color-mix(in srgb, var(--rule) 75%, transparent);
+}
+.act-until-meta svg {
+  width: 11.5px;
+  height: 11.5px;
+  opacity: 0.78;
+  flex: none;
+}
+
 @media (max-width: 768px) {
+  .category-dialog-toggle:not([hidden]) {
+    display: inline-flex;
+  }
   .act-list-table .act-card.subject-act-card {
     flex-wrap: nowrap;
     align-items: center;

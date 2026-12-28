@@ -8871,11 +8871,11 @@ select.settings-select:not(.block-category-select) {
 }
 
 .task-block-group .task-exam-suffix {
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--lacre) 84%, var(--ink-soft));
+  color: var(--graphite);
   line-height: 1;
 }
 

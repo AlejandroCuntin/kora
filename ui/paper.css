@@ -145,6 +145,44 @@
   --subject-mix: #1a1a1c;
 }
 
+/* ---------- Paleta «Blanco y negro» (monocromo puro) ---------- */
+:root[data-palette="mono"] {
+  --paper: #090909;
+  --paper-2: #121212;
+  --raised: #1b1b1b;
+  --hover: #242424;
+  --header: #0f0f0f;
+  --today-bg: #1c1c1c;
+  --ink: #f5f5f5;
+  --ink-soft: #a8a8a8;
+  --graphite: #8a8a8a;
+  --rule: #262626;
+  --edge: #424242;
+  --accent: #f2f2f2;
+  --lacre: #d4d4d4;
+  --amber: #cccccc;
+  --backdrop: rgb(0 0 0 / 72%);
+  --subject-mix: white;
+}
+:root[data-palette="mono"][data-theme="light"] {
+  --paper: #f7f7f7;
+  --paper-2: #ffffff;
+  --raised: #efefef;
+  --hover: #e6e6e6;
+  --header: #f2f2f2;
+  --today-bg: #ebebeb;
+  --ink: #0f0f0f;
+  --ink-soft: #555555;
+  --graphite: #6b6b6b;
+  --rule: #e0e0e0;
+  --edge: #9e9e9e;
+  --accent: #141414;
+  --lacre: #333333;
+  --amber: #444444;
+  --backdrop: rgb(0 0 0 / 36%);
+  --subject-mix: #111111;
+}
+
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body { overflow: hidden; background: var(--paper); color: var(--ink); font: 14px/1.45 var(--sans); }

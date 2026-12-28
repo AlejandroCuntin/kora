@@ -170,7 +170,7 @@ function ensureNormalColorUI() {
 
 function renderTheme() {
   const light = data.settings.theme === 'light';
-  const palette = data.settings.palette === 'blue' ? 'blue' : 'amber';
+  const palette = ['blue', 'mono'].includes(data.settings.palette) ? data.settings.palette : 'amber';
   const titleColorMode = data.settings.titleColorMode === 'neutral' ? 'neutral' : 'color';
   document.documentElement.dataset.theme = light ? 'light' : 'dark';
   document.documentElement.dataset.palette = palette;
@@ -192,7 +192,9 @@ function renderTheme() {
 
   const brandFile = palette === 'blue'
     ? (light ? 'marca-azul-clara.svg' : 'marca-azul-oscura.svg')
-    : (light ? 'marca-clara.svg' : 'marca-oscura.svg');
+    : palette === 'mono'
+      ? (light ? 'marca-mono-clara.svg' : 'marca-mono-oscura.svg')
+      : (light ? 'marca-clara.svg' : 'marca-oscura.svg');
   const brandSrc = `../assets/identidad/kora/${brandFile}`;
   $('#brandMark').src = brandSrc;
   const splashBrand = $('#splashBrandMark');
@@ -204,6 +206,7 @@ function renderTheme() {
   }
   $('#paletteAmber')?.classList.toggle('active', palette === 'amber');
   $('#paletteBlue')?.classList.toggle('active', palette === 'blue');
+  $('#paletteMono')?.classList.toggle('active', palette === 'mono');
   $('#titleColorColored')?.classList.toggle('active', titleColorMode === 'color');
   $('#titleColorNeutral')?.classList.toggle('active', titleColorMode === 'neutral');
 
@@ -2798,6 +2801,7 @@ function wire() {
   };
   $('#paletteAmber').onclick = () => { data.settings.palette = 'amber'; renderTheme(); save(); };
   $('#paletteBlue').onclick = () => { data.settings.palette = 'blue'; renderTheme(); save(); };
+  $('#paletteMono').onclick = () => { data.settings.palette = 'mono'; renderTheme(); save(); };
   $('#titleColorColored').onclick = () => { data.settings.titleColorMode = 'color'; renderTheme(); save(); };
   $('#titleColorNeutral').onclick = () => { data.settings.titleColorMode = 'neutral'; renderTheme(); save(); };
   const applyFontPx = (px) => {

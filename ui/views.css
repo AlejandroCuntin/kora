@@ -9028,6 +9028,10 @@ select.settings-select:not(.block-category-select) {
   margin-top: 2px;
 }
 
+.palette-swatch-mono {
+  background: linear-gradient(135deg, #111111 50%, #f2f2f2 50%);
+}
+
 /* --- Etiqueta de fecha límite en Tareas --- */
 .task-due-tag {
   display: inline-flex;

@@ -320,23 +320,17 @@ export function renderTasksView(container, ctx) {
 
     const blockSections = el('div', 'tasks-inbox-groups');
     const buckets = [
-      { label: 'Hoy', dot: 'var(--accent)', items: todayBlocks, empty: 'Sin bloques con tareas hoy.' },
-      { label: 'Próximos', dot: 'var(--ink-soft)', items: upcomingBlocks, empty: 'Sin bloques próximos en este rango.' },
-    ];
+      { label: 'Hoy', items: todayBlocks },
+      { label: 'Próximos', items: upcomingBlocks },
+    ].filter((bucket) => bucket.items.length > 0);
     for (const bucket of buckets) {
       const box = el('div', 'tasks-inbox-group');
       const head = el('div', 'tasks-inbox-group-head');
-      const dot = el('span', 'tasks-inbox-dot');
-      dot.style.background = bucket.dot;
-      head.append(dot, el('span', 'tasks-inbox-group-title', bucket.label));
+      head.append(el('span', 'tasks-inbox-group-title', bucket.label));
       box.append(head);
-      if (!bucket.items.length) {
-        box.append(el('p', 'tasks-inbox-empty', bucket.empty));
-      } else {
-        const groups = el('div', 'task-block-groups');
-        for (const entry of bucket.items) groups.append(makeBlockCard(entry));
-        box.append(groups);
-      }
+      const groups = el('div', 'task-block-groups');
+      for (const entry of bucket.items) groups.append(makeBlockCard(entry));
+      box.append(groups);
       blockSections.append(box);
     }
     secBlocks.append(blockSections);

@@ -8838,6 +8838,28 @@ select.settings-select:not(.block-category-select) {
   }
 }
 
+/* --- Subtítulos limpios Hoy / Próximos en Tareas (sin puntos ni mayúsculas forzadas) --- */
+.tasks-inbox-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.tasks-inbox-group-head::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+  opacity: 0.6;
+}
+.tasks-inbox-group-title {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
 /* --- Etiqueta de fecha límite en Tareas --- */
 .task-due-tag {
   display: inline-flex;

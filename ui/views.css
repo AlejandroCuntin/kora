@@ -8673,7 +8673,8 @@ select.settings-select:not(.block-category-select) {
   color: var(--blk-detail-color, var(--ink));
   font-weight: 600;
 }
-.block-detail-dialog .block-kind-pill {
+.block-detail-dialog .block-kind-pill,
+.task-block-group .block-kind-pill {
   padding: 2px 8px;
   border-radius: 5px;
   font-size: 11px;
@@ -8681,12 +8682,14 @@ select.settings-select:not(.block-category-select) {
   letter-spacing: 0.03em;
   line-height: 1.35;
 }
-.block-detail-dialog .block-kind-pill.is-normal {
-  color: var(--blk-detail-color, var(--accent));
-  background: color-mix(in srgb, var(--blk-detail-color, var(--accent)) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--blk-detail-color, var(--accent)) 30%, transparent);
+.block-detail-dialog .block-kind-pill.is-normal,
+.task-block-group .block-kind-pill.is-normal {
+  color: var(--blk-detail-color, var(--blk-color, var(--accent)));
+  background: color-mix(in srgb, var(--blk-detail-color, var(--blk-color, var(--accent))) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--blk-detail-color, var(--blk-color, var(--accent))) 30%, transparent);
 }
-.block-detail-dialog .block-kind-pill.is-exam {
+.block-detail-dialog .block-kind-pill.is-exam,
+.task-block-group .block-kind-pill.is-exam {
   color: var(--lacre);
   background: color-mix(in srgb, var(--lacre) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--lacre) 32%, transparent);

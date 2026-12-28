@@ -25,7 +25,7 @@
   <img src="screenshots/00-portada-kora-dual-tema.png" alt="Kora: agenda semanal en tema claro y oscuro" width="100%" />
 </p>
 
-https://github.com/user-attachments/assets/fbd482b1-2b45-4bcc-abff-de3059b929c4
+https://github.com/user-attachments/assets/2125bc43-da38-4ce3-ba28-812c1f5b8b24
 
 <table>
   <tr>
@@ -51,7 +51,7 @@ https://github.com/user-attachments/assets/fbd482b1-2b45-4bcc-abff-de3059b929c4
 </table>
 
 <details>
-  <summary><strong>Ver más capturas (Tema azul oscuro, Vista Día, Categorías y Móvil PWA)</strong></summary>
+  <summary><strong>Ver más capturas (Tema azul oscuro, Blanco y negro, Vista Día, Categorías y Móvil PWA)</strong></summary>
   <br />
   <table>
     <tr>
@@ -60,16 +60,22 @@ https://github.com/user-attachments/assets/fbd482b1-2b45-4bcc-abff-de3059b929c4
         <sub><strong>Tema oscuro · Paleta azul</strong></sub>
       </td>
       <td align="center" width="50%">
-        <img src="screenshots/04-horario-dia.png" alt="Vista Día" /><br />
-        <sub><strong>Vista Día</strong></sub>
+        <img src="screenshots/09-tema-blanco-negro.png" alt="Tema oscuro blanco y negro" /><br />
+        <sub><strong>Tema oscuro · Blanco y negro</strong></sub>
       </td>
     </tr>
     <tr>
       <td align="center" width="50%">
+        <img src="screenshots/04-horario-dia.png" alt="Vista Día" /><br />
+        <sub><strong>Vista Día</strong></sub>
+      </td>
+      <td align="center" width="50%">
         <img src="screenshots/07-categorias.png" alt="Categorías personalizables" /><br />
         <sub><strong>Categorías</strong></sub>
       </td>
-      <td align="center" width="50%">
+    </tr>
+    <tr>
+      <td align="center" colspan="2">
         <img src="screenshots/10-movil-pwa.png" alt="Versión móvil PWA" width="240" /><br />
         <sub><strong>Versión móvil (PWA)</strong></sub>
       </td>
@@ -87,10 +93,10 @@ Kora nace para organizar tu semana sin suscripciones, sin ruido visual y sin dep
 
 - **Horario en Día, Semana y Mes**: crea, mueve y redimensiona bloques con precisión, repeticiones semanales o diarias, bloques importantes y autocompletado automático al pasar la hora.
 - **Tareas organizadas**: gestiona pendientes independientes por bloque del horario o en tu bandeja general, con confirmación al completar y deshacer (`Ctrl + Z`).
-- **Categorías personalizables**: paleta propia y colores personalizados, siglas rápidas y archivado por fecha.
-- **Notas en Markdown ligero**: listas, casillas interactivas, secciones, separadores, tablas rápidas e imágenes con posición y tamaño libres en el lienzo.
+- **Categorías personalizables**: paleta propia, colores personalizados (selector táctil) y fechas límite con archivado automático.
+- **Notas en Markdown ligero**: listas, casillas interactivas, secciones, separadores, tablas rápidas, reordenación arrastrando e imágenes con posición y tamaño libres en el lienzo.
 - **Avisos y notificación inicial configurables**: elige el rango de días de antelación, horario de silencio y si el aviso al abrir sale siempre, una vez al día, varias veces al día, solo en una franja horaria o nunca.
-- **App de escritorio (Windows) + PWA móvil instalable**: arranque instantáneo desde caché offline, interfaz adaptada al pulgar, tema oscuro/claro y paletas ámbar o azul.
+- **App de escritorio (Windows) + PWA móvil instalable**: arranque instantáneo desde caché offline, interfaz adaptada al pulgar, tema oscuro/claro, paletas ámbar, azul o blanco y negro, y opción de color o texto neutro en títulos.
 - **Local-first con copias automáticas**: tus datos se guardan en local en tu dispositivo con copias diarias automáticas.
 
 ### Organiza la semana sin montar un sistema entero

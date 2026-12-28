@@ -2324,9 +2324,8 @@ async function renderOpeningReminder() {
           isExam ? 'is-exam' : 'is-neutral',
         ].filter(Boolean).join(' ');
         const row = el(canJump ? 'button' : 'div', rowCls);
-
-        const bar = el('span', 'opening-item-bar');
-        bar.setAttribute('aria-hidden', 'true');
+        const itemColor = isExam ? 'var(--lacre)' : (entry.color || s?.color || 'var(--accent)');
+        row.style.setProperty('--opening-color', itemColor);
 
         const body = el('span', 'opening-item-body');
         body.append(el('span', 'opening-item-text', text));
@@ -2337,14 +2336,11 @@ async function renderOpeningReminder() {
         if (subBits.length) body.append(el('span', 'opening-item-sub', subBits.join(' · ')));
 
         const right = el('span', 'opening-item-right');
-        if (countdown) {
-          const whenCls = isUrgent
-            ? `opening-item-when is-urgent${isExam ? ' is-exam' : ' is-prio'}`
-            : 'opening-item-when is-muted';
-          right.append(el('span', whenCls, countdown));
-        }
         if (canJump) {
-          right.append(el('span', 'opening-item-arrow', '›'));
+          const arrow = el('span', 'opening-item-arrow');
+          arrow.setAttribute('aria-hidden', 'true');
+          arrow.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+          right.append(arrow);
           row.type = 'button';
           row.title = 'Ver en Tareas';
           row.onclick = () => {
@@ -2355,7 +2351,7 @@ async function renderOpeningReminder() {
           };
         }
 
-        row.append(bar, body, right);
+        row.append(body, right);
         item.append(row);
         list.append(item);
       }

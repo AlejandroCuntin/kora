@@ -229,7 +229,7 @@ export function renderTasksView(container, ctx) {
     editBtn.setAttribute('aria-haspopup', 'dialog');
     editBtn.onclick = () => openTaskForm({ task });
 
-    row.append(chk, body, del, editBtn);
+    row.append(chk, body, editBtn, del);
     return row;
   };
 

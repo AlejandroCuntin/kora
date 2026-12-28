@@ -56,13 +56,18 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
   const head = el('div', 'note-dialog-head');
   const title = el('h2', '', 'Nueva categoría');
   title.id = 'categoryDialogTitle';
+  const headActions = el('div', 'category-dialog-head-actions');
+  const dialogToggleBtn = el('button', 'task-action category-dialog-toggle', 'Ocultar');
+  dialogToggleBtn.type = 'button';
+  dialogToggleBtn.hidden = true;
   const dialogDelBtn = el('button', 'trash-icon-btn note-dialog-del');
   dialogDelBtn.type = 'button';
   dialogDelBtn.title = 'Eliminar categoría';
   dialogDelBtn.setAttribute('aria-label', 'Eliminar categoría');
   dialogDelBtn.innerHTML = TRASH_SVG;
   dialogDelBtn.hidden = true;
-  head.append(title, dialogDelBtn);
+  headActions.append(dialogToggleBtn, dialogDelBtn);
+  head.append(title, headActions);
   const nameLabel = el('label', '', 'Nombre');
   nameLabel.htmlFor = 'categoryName';
   const nameInput = el('input', 'settings-input');
@@ -170,6 +175,15 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
   function openEditor(category) {
     title.textContent = category ? 'Editar categoría' : 'Nueva categoría';
     submitBtn.textContent = category ? 'Guardar cambios' : 'Añadir categoría';
+    const catHidden = category ? isSubjectHiddenOn(category, today) : false;
+    dialogToggleBtn.hidden = !category;
+    dialogToggleBtn.textContent = catHidden ? 'Activar' : 'Ocultar';
+    dialogToggleBtn.onclick = category
+      ? () => {
+        dialog.close();
+        onToggleActive(category.id);
+      }
+      : null;
     dialogDelBtn.hidden = !category;
     dialogDelBtn.onclick = category
       ? () => {
@@ -226,7 +240,7 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
     edit.setAttribute('aria-label', `Editar «${s.name}»`);
     edit.setAttribute('aria-haspopup', 'dialog');
     edit.onclick = () => openEditor(s);
-    const toggleBtn = el('button', 'task-action', isHidden ? 'Activar' : 'Ocultar');
+    const toggleBtn = el('button', 'task-action act-toggle-btn', isHidden ? 'Activar' : 'Ocultar');
     toggleBtn.type = 'button';
     toggleBtn.onclick = () => onToggleActive(s.id);
 

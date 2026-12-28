@@ -5683,6 +5683,15 @@ select.settings-select:not(.block-category-select) {
   border-color: color-mix(in srgb, var(--lacre) 42%, transparent);
 }
 
+#organizeView:has(#notesView:not([hidden]) .note-editor-bar) .organize-nav {
+  display: none;
+}
+
+#organizeView:has(#notesView:not([hidden]) .note-editor-bar) {
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+}
+
 #notesView > .notes-view:has(.note-editor-canvas) {
   min-height: 100%;
   display: flex;

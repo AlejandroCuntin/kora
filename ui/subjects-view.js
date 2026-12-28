@@ -53,8 +53,16 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
     if (e.target === dialog) dialog.close();
   });
   const form = el('form', 'clean-dialog-body');
+  const head = el('div', 'note-dialog-head');
   const title = el('h2', '', 'Nueva categoría');
   title.id = 'categoryDialogTitle';
+  const dialogDelBtn = el('button', 'trash-icon-btn note-dialog-del');
+  dialogDelBtn.type = 'button';
+  dialogDelBtn.title = 'Eliminar categoría';
+  dialogDelBtn.setAttribute('aria-label', 'Eliminar categoría');
+  dialogDelBtn.innerHTML = TRASH_SVG;
+  dialogDelBtn.hidden = true;
+  head.append(title, dialogDelBtn);
   const nameLabel = el('label', '', 'Nombre');
   nameLabel.htmlFor = 'categoryName';
   const nameInput = el('input', 'settings-input');
@@ -155,13 +163,20 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
   const submitBtn = el('button', 'primary-btn', 'Añadir categoría');
   submitBtn.type = 'submit';
   footer.append(submitBtn, cancel);
-  form.append(title, nameLabel, nameInput, colorField, untilLabel, untilRow, untilHint, footer);
+  form.append(head, nameLabel, nameInput, colorField, untilLabel, untilRow, untilHint, footer);
   dialog.append(form);
   document.body.append(dialog);
 
   function openEditor(category) {
     title.textContent = category ? 'Editar categoría' : 'Nueva categoría';
     submitBtn.textContent = category ? 'Guardar cambios' : 'Añadir categoría';
+    dialogDelBtn.hidden = !category;
+    dialogDelBtn.onclick = category
+      ? () => {
+        dialog.close();
+        onDelete(category);
+      }
+      : null;
     nameInput.value = category?.name ?? '';
     untilInput.value = category?.activeUntil ?? '';
     syncUntilClear();
@@ -215,14 +230,7 @@ export function renderSubjectsSection(container, { subjects, things = [], today 
     toggleBtn.type = 'button';
     toggleBtn.onclick = () => onToggleActive(s.id);
 
-    const delBtn = el('button', 'trash-icon-btn');
-    delBtn.type = 'button';
-    delBtn.title = `Eliminar «${s.name}»`;
-    delBtn.setAttribute('aria-label', delBtn.title);
-    delBtn.innerHTML = TRASH_SVG;
-    delBtn.onclick = () => onDelete(s);
-
-    actions.append(edit, toggleBtn, delBtn);
+    actions.append(edit, toggleBtn);
     if (meta) card.append(body, meta, actions);
     else card.append(body, actions);
     return card;

@@ -8806,6 +8806,30 @@ select.settings-select:not(.block-category-select) {
   color: var(--ink) !important;
 }
 
+@media (max-width: 768px) {
+  .act-list-table .act-card.subject-act-card {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 12px 13px 18px;
+  }
+  .act-list-table .act-card.subject-act-card .act-body {
+    flex: 1 1 auto;
+    flex-basis: auto;
+    min-width: 0;
+  }
+  .act-list-table .act-card.subject-act-card .act-meta-right {
+    display: none;
+  }
+  .act-list-table .act-card.subject-act-card .act-actions {
+    flex: none;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
 /* --- Etiqueta de fecha límite en Tareas --- */
 .task-due-tag {
   display: inline-flex;

@@ -779,13 +779,13 @@ export function renderNotesView(container, ctx) {
     tools.append(copyBtn, delBtn);
     topBar.append(backBtn, mobileOptsBtn, formatGroup, tools);
 
-    const saveStatus = el('span', 'note-editor-status', 'Guardado automáticamente');
+    const saveStatus = el('span', 'note-editor-status', 'Guardado');
 
     titleInput.oninput = () => {
       recordUndoSnapshot({ typing: true });
       saveStatus.textContent = 'Guardando…';
       onUpdateNote?.(activeNote.id, { title: titleInput.value }, {
-        onSaved: () => { saveStatus.textContent = 'Guardado automáticamente'; },
+        onSaved: () => { saveStatus.textContent = 'Guardado'; },
       });
     };
     titleInput.onblur = () => {
@@ -793,7 +793,7 @@ export function renderNotesView(container, ctx) {
       if (!cleaned) titleInput.value = activeNote.title || 'Sin título';
       onUpdateNote?.(activeNote.id, { title: titleInput.value.trim() || 'Sin título' }, {
         immediate: true,
-        onSaved: () => { saveStatus.textContent = 'Guardado automáticamente'; },
+        onSaved: () => { saveStatus.textContent = 'Guardado'; },
       });
     };
 
@@ -876,7 +876,7 @@ export function renderNotesView(container, ctx) {
       renderLines(Math.min(idx, lines.length - 1), 'end');
       saveStatus.textContent = 'Imagen eliminada';
       setTimeout(() => {
-        if (saveStatus.textContent === 'Imagen eliminada') saveStatus.textContent = 'Guardado automáticamente';
+        if (saveStatus.textContent === 'Imagen eliminada') saveStatus.textContent = 'Guardado';
       }, 1300);
       return true;
     };
@@ -1051,7 +1051,7 @@ export function renderNotesView(container, ctx) {
         attachments: cleanedAttachments,
       }, {
         immediate,
-        onSaved: () => { saveStatus.textContent = 'Guardado automáticamente'; },
+        onSaved: () => { saveStatus.textContent = 'Guardado'; },
       });
     };
 
@@ -1074,7 +1074,7 @@ export function renderNotesView(container, ctx) {
       renderLines(Math.min(Math.max(0, focusedIndex), Math.max(0, lines.length - 1)), 'end');
       saveStatus.textContent = label;
       setTimeout(() => {
-        if (saveStatus.textContent === label) saveStatus.textContent = 'Guardado automáticamente';
+        if (saveStatus.textContent === label) saveStatus.textContent = 'Guardado';
       }, 1400);
     };
 
@@ -1167,7 +1167,7 @@ export function renderNotesView(container, ctx) {
             } else {
               saveStatus.textContent = `${idxs.length} líneas copiadas`;
               setTimeout(() => {
-                if (saveStatus.textContent.endsWith('copiadas')) saveStatus.textContent = 'Guardado automáticamente';
+                if (saveStatus.textContent.endsWith('copiadas')) saveStatus.textContent = 'Guardado';
               }, 1400);
             }
             return;
@@ -1255,7 +1255,7 @@ export function renderNotesView(container, ctx) {
         saveStatus.textContent = 'Copiado al portapapeles';
         setTimeout(() => {
           copyBtn.innerHTML = COPY_SVG;
-          saveStatus.textContent = 'Guardado automáticamente';
+          saveStatus.textContent = 'Guardado';
         }, 1600);
       } catch {
         saveStatus.textContent = 'No se pudo copiar';
@@ -1399,7 +1399,7 @@ export function renderNotesView(container, ctx) {
             persistLines(true);
             saveStatus.textContent = 'Imagen movida';
             setTimeout(() => {
-              if (saveStatus.textContent === 'Imagen movida') saveStatus.textContent = 'Guardado automáticamente';
+              if (saveStatus.textContent === 'Imagen movida') saveStatus.textContent = 'Guardado';
             }, 1300);
           }
         }
@@ -1487,7 +1487,7 @@ export function renderNotesView(container, ctx) {
           persistLines(true);
           saveStatus.textContent = 'Tamaño cambiado';
           setTimeout(() => {
-            if (saveStatus.textContent === 'Tamaño cambiado') saveStatus.textContent = 'Guardado automáticamente';
+            if (saveStatus.textContent === 'Tamaño cambiado') saveStatus.textContent = 'Guardado';
           }, 1300);
         } else {
           if (prevW) blockEl.style.setProperty('--img-w', `${prevW}px`);

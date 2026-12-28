@@ -2596,7 +2596,6 @@ body { font-feature-settings: "tnum" 0; -webkit-font-smoothing: antialiased; let
 }
 
 
-.task-subrow .task-edit-btn, .task-clean-row .task-edit-btn { opacity: 1; }
 .task-edit-btn:hover { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 
 

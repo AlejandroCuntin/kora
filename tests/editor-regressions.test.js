@@ -77,7 +77,7 @@ async function checkEditors() {
     const { data, saves, view } = blockHarness();
     data.things[0] = { ...data.things[0], text: 'Nombre deshecho' };
     view.refresh();
-    check(document.querySelector('#blockDetailTitle').textContent === 'Nombre deshecho', 'El título limpio quedó obsoleto');
+    check(document.querySelector('.block-detail-name').textContent === 'Nombre deshecho', 'El título limpio quedó obsoleto');
     click('.block-action-close');
     check(saves.length === 0, 'Cerrar regrabó el título deshecho');
     view.open(data.things[0]);
@@ -91,7 +91,7 @@ async function checkEditors() {
     input.value = 'Mi borrador';
     data.things[0].text = 'Cambio externo';
     view.refresh();
-    check(document.querySelector('#blockDetailTitle').textContent === 'Cambio externo', 'El título no se actualizó');
+    check(document.querySelector('.block-detail-name').textContent === 'Cambio externo', 'El título no se actualizó');
     check(document.querySelector('.block-subadd input').value === 'Mi borrador', 'Se perdió el borrador de subtarea');
   });
   run('las subtareas conservan el filtro de aparición y el día al añadir', () => {

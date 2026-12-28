@@ -170,8 +170,10 @@ function ensureNormalColorUI() {
 function renderTheme() {
   const light = data.settings.theme === 'light';
   const palette = data.settings.palette === 'blue' ? 'blue' : 'amber';
+  const titleColorMode = data.settings.titleColorMode === 'neutral' ? 'neutral' : 'color';
   document.documentElement.dataset.theme = light ? 'light' : 'dark';
   document.documentElement.dataset.palette = palette;
+  document.documentElement.dataset.titleColor = titleColorMode;
   document.documentElement.dataset.mobileCreateMode = data.settings.mobileCreateMode || 'both';
   const customNormal = data.settings.normalColor;
   if (customNormal) document.documentElement.style.setProperty('--normal-color', customNormal);
@@ -201,6 +203,8 @@ function renderTheme() {
   }
   $('#paletteAmber')?.classList.toggle('active', palette === 'amber');
   $('#paletteBlue')?.classList.toggle('active', palette === 'blue');
+  $('#titleColorColored')?.classList.toggle('active', titleColorMode === 'color');
+  $('#titleColorNeutral')?.classList.toggle('active', titleColorMode === 'neutral');
 
   const ui = ensureNormalColorUI();
   if (ui) {
@@ -2771,7 +2775,7 @@ function wire() {
       label: 'Restablecer',
       tone: 'primary',
       onConfirm: async () => {
-        for (const key of ['theme', 'palette', 'normalColor', 'fontPx']) data.settings[key] = DEFAULT_SETTINGS[key];
+        for (const key of ['theme', 'palette', 'normalColor', 'titleColorMode', 'fontPx']) data.settings[key] = DEFAULT_SETTINGS[key];
         renderTheme();
         if (await save()) toast('Apariencia restablecida.');
         await syncSettingsPage();
@@ -2780,6 +2784,8 @@ function wire() {
   };
   $('#paletteAmber').onclick = () => { data.settings.palette = 'amber'; renderTheme(); save(); };
   $('#paletteBlue').onclick = () => { data.settings.palette = 'blue'; renderTheme(); save(); };
+  $('#titleColorColored').onclick = () => { data.settings.titleColorMode = 'color'; renderTheme(); save(); };
+  $('#titleColorNeutral').onclick = () => { data.settings.titleColorMode = 'neutral'; renderTheme(); save(); };
   const applyFontPx = (px) => {
     const maxPx = document.documentElement.dataset.env === 'web' && window.innerWidth <= 768 ? 19 : 22;
     const clamped = Math.max(15, Math.min(maxPx, Math.round(Number(px) || 17)));

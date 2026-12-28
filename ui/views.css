@@ -8799,6 +8799,13 @@ select.settings-select:not(.block-category-select) {
   margin-top: 14px;
 }
 
+:root[data-title-color="neutral"] .note-act-card .note-row-title,
+:root[data-title-color="neutral"] .subject-act-card .act-name,
+:root[data-title-color="neutral"] .task-block-groups .task-block-group .task-block-title,
+:root[data-title-color="neutral"] .block-detail-dialog .block-detail-name {
+  color: var(--ink) !important;
+}
+
 /* --- Etiqueta de fecha límite en Tareas --- */
 .task-due-tag {
   display: inline-flex;

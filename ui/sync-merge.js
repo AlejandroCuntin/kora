@@ -3,7 +3,7 @@
 const COLLECTIONS = ['things', 'subjects', 'notes'];
 const TOMBSTONE_TTL_MS = 60 * 24 * 60 * 60 * 1000;
 const SHARED_SETTINGS_KEYS = [
-  'name', 'theme', 'palette', 'normalColor',
+  'name', 'theme', 'palette', 'normalColor', 'titleColorMode',
   'dayStart', 'dayEnd', 'defaultMinutes', 'snapMinutes', 'upcomingDays', 'visibleDays',
   'openingReminder', 'openingFrequency', 'openingMaxPerDay', 'openingWindowStart', 'openingWindowEnd',
 ];

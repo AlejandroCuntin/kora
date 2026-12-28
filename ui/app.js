@@ -723,6 +723,14 @@ function switchTab(tab) {
   syncMobileHeadAction();
 }
 
+function detachTaskToInbox(task) {
+  task.blockId = null;
+  task.day = null;
+  task.repeat = null;
+  task.start = null;
+  task.minutes = 0;
+}
+
 function confirmDeleteSubject(s) {
   const removedBlockIds = new Set(
     data.things
@@ -740,7 +748,7 @@ function confirmDeleteSubject(s) {
       data.subjects = data.subjects.filter((x) => x.id !== s.id);
       data.things = data.things.filter((t) => !removedBlockIds.has(t.id) && !removedBlockIds.has(t.seriesId));
       for (const t of data.things) {
-        if (removedBlockIds.has(t.blockId)) t.blockId = null;
+        if (removedBlockIds.has(t.blockId)) detachTaskToInbox(t);
         if (t.subject === s.id) t.subject = null;
       }
     }),
@@ -903,8 +911,11 @@ function confirmDeleteBlock(block) {
     message: `${scope} «${description}» de tu horario. ${taskImpact}`,
     label: 'Eliminar bloque',
     onConfirm: () => performUndoable(`Eliminado: ${block.text}`, () => {
-      data.things = data.things.filter((x) => x.id !== block.id && x.seriesId !== block.id);
-      for (const x of data.things) { if (x.blockId === block.id) x.blockId = null; }
+      const removedIds = new Set([block.id, ...data.things.filter((x) => x.seriesId === block.id).map((x) => x.id)]);
+      data.things = data.things.filter((x) => !removedIds.has(x.id));
+      for (const x of data.things) {
+        if (removedIds.has(x.blockId)) detachTaskToInbox(x);
+      }
     }),
   });
 }
@@ -926,6 +937,9 @@ function requestBlockRemoval(block, day) {
     dialog.close();
     performUndoable(`Fecha omitida: ${block.text} · ${D.prettyDay(day, todayStr())}`, () => {
       block.skippedDates = [...(block.skippedDates || []), day];
+      for (const x of data.things) {
+        if (x.blockId === block.id && !x.repeat && x.day === day) detachTaskToInbox(x);
+      }
     });
   };
   dialog.showModal();

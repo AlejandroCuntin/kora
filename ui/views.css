@@ -8688,10 +8688,22 @@ select.settings-select:not(.block-category-select) {
   border-radius: 13px;
 }
 .block-detail-dialog .block-detail-top {
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  padding: 22px 24px 8px;
+  gap: 14px;
+  padding: 22px 24px 10px;
   border-bottom: 0;
+}
+.block-detail-dialog .block-subadd-btn {
+  min-width: 40px;
+  width: 40px;
+  padding: 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .block-detail-dialog .block-detail-body {
   padding: 8px 24px 16px;

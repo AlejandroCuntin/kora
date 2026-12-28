@@ -114,8 +114,7 @@ export function createBlockView({
     titleRow.append(blockName, kindBadge);
 
     headerText.append(titleRow);
-    headerWrap.append(dialogTitle, headerText);
-    top.append(headerWrap);
+    top.append(dialogTitle, headerText);
 
     // --- Tareas dentro de este bloque ---
     const tasksSec = el('div', 'block-tasks-sec');
@@ -173,8 +172,9 @@ export function createBlockView({
     subInput.value = taskDraft;
     subInput.placeholder = 'Añadir tarea…';
     subInput.setAttribute('aria-label', 'Añadir tarea a este bloque');
-    const subBtn = el('button', 'task-action', 'Añadir');
+    const subBtn = el('button', 'task-action block-subadd-btn', '+');
     subBtn.type = 'submit';
+    subBtn.title = 'Añadir tarea';
     subBtn.setAttribute('aria-label', 'Añadir tarea al bloque');
     addForm.append(subInput, subBtn);
     addForm.onsubmit = (ev) => {

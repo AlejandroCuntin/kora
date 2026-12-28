@@ -2169,7 +2169,8 @@ export function renderNotesView(container, ctx) {
         let lastFlowIdx = lines.length - 1;
         while (lastFlowIdx >= 0 && lines[lastFlowIdx].type === 'image') lastFlowIdx -= 1;
         const tail = lastFlowIdx >= 0 ? lines[lastFlowIdx] : null;
-        if (!tail || tail.type === 'table' || tail.type === 'divider') {
+        const isAlreadyEmptyText = Boolean(tail && tail.type === 'text' && !tail.text);
+        if (!isAlreadyEmptyText) {
           const insertPos = lastFlowIdx + 1;
           lines.splice(insertPos, 0, { type: 'text', checked: false, text: '' });
           persistLines(true);

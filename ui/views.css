@@ -5713,6 +5713,10 @@ select.settings-select:not(.block-category-select) {
   flex: 1 0 auto;
   gap: 12px;
   min-height: 0;
+  cursor: text;
+}
+.note-lines-stage {
+  flex: 1 0 auto;
 }
 
 .note-editor-title-wrap {

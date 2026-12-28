@@ -21,6 +21,7 @@ import { setupBackupSettings } from './backup-settings.js';
 import { setupHelpSettings } from './help-settings.js';
 import { createCalendarIndex } from './calendar-index.js';
 import { autoCompletePassedBlocks, isBlockTimePassed } from './auto-complete.js';
+import { installCustomColorPickers } from './color-picker.js';
 import { stampAgendaChanges } from './sync-merge.js';
 import { createSyncClient, SUPABASE_SETUP_SQL } from './sync-client.js';
 
@@ -3304,6 +3305,7 @@ function openEditor(node) {
   blockView.open(t, node.dataset.day);
 }
 
+installCustomColorPickers();
 init().catch((error) => {
   console.error('No se pudo iniciar Kora:', error);
   toast('No se pudo abrir la agenda. Cierra Kora y vuelve a intentarlo.');

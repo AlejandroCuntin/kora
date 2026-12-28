@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kora-pwa-v189';
+const CACHE_NAME = 'kora-pwa-v190';
 const ASSETS = [
   './',
   './index.html',
@@ -29,6 +29,7 @@ const ASSETS = [
   './backup-settings.js',
   './calendar-index.js',
   './category-select.js',
+  './color-picker.js',
   './date-picker.js',
   './help-settings.js',
   './ink.js',

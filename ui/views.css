@@ -8929,6 +8929,105 @@ select.settings-select:not(.block-category-select) {
   line-height: 1;
 }
 
+/* --- Selector de color propio de Kora (táctil y escritorio) --- */
+.kora-color-dialog {
+  width: min(340px, calc(100vw - 32px));
+}
+.kora-color-body {
+  padding: 20px;
+  gap: 14px;
+}
+.kora-cp-pad {
+  position: relative;
+  width: 100%;
+  height: 170px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+}
+.kora-cp-pad-white {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, #fff, transparent);
+}
+.kora-cp-pad-black {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #000, transparent);
+}
+.kora-cp-thumb {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2.5px solid #fff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.kora-cp-hue-wrap {
+  padding: 4px 0;
+}
+.kora-cp-hue {
+  position: relative;
+  width: 100%;
+  height: 16px;
+  border-radius: 999px;
+  background: linear-gradient(to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%);
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+}
+.kora-cp-hue-thumb {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2.5px solid #fff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.kora-cp-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.kora-cp-preview-swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  flex: none;
+}
+.kora-cp-hex {
+  flex: 1;
+  font-family: var(--mono);
+  text-transform: uppercase;
+}
+.kora-cp-quick {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 7px;
+}
+.kora-cp-quick-btn {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  padding: 0;
+}
+.edit-dialog .clean-dialog-footer.kora-color-footer {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  margin-top: 2px;
+}
+
 /* --- Etiqueta de fecha límite en Tareas --- */
 .task-due-tag {
   display: inline-flex;
@@ -9073,7 +9172,8 @@ select.settings-select:not(.block-category-select) {
     padding: 22px 28px 20px;
   }
   #openingReminder .opening-item {
-    padding: 9px 14px;
+    min-height: 56px;
+    padding: 15px 16px 15px 22px;
   }
   #openingReminder .opening-groups {
     gap: 12px;
@@ -9176,6 +9276,18 @@ select.settings-select:not(.block-category-select) {
   #openingReminder .opening-list {
     max-height: none;
     overflow-y: visible;
+    gap: 8px;
+  }
+  #openingReminder .opening-item {
+    min-height: 54px;
+    padding: 14px 12px 14px 18px;
+    border-radius: 13px;
+  }
+  #openingReminder .opening-item-text {
+    font-size: 14px;
+  }
+  #openingReminder .opening-item-date {
+    font-size: 11.5px;
   }
 }
 

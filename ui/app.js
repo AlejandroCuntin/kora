@@ -2332,10 +2332,13 @@ async function renderOpeningReminder() {
         const kindLabel = group.key === 'urgent' && isExam ? 'Importante' : null;
         const catName = s && s.name.toLowerCase() !== text.trim().toLowerCase() ? s.name : null;
         const place = !exactDate ? (parent?.text || (catName ? null : 'Bandeja general')) : null;
-        const subBits = [kindLabel, catName, exactDate || place].filter(Boolean);
+        const subBits = [kindLabel, catName, place].filter(Boolean);
         if (subBits.length) body.append(el('span', 'opening-item-sub', subBits.join(' · ')));
 
         const right = el('span', 'opening-item-right');
+        if (exactDate) {
+          right.append(el('span', 'opening-item-date', exactDate));
+        }
         if (canJump) {
           const arrow = el('span', 'opening-item-arrow');
           arrow.setAttribute('aria-hidden', 'true');

@@ -6432,8 +6432,8 @@ select.settings-select:not(.block-category-select) {
 
 .opening-groups .opening-item-text {
   font-size: 14.5px;
-  font-weight: 600;
-  color: var(--opening-color, var(--ink));
+  font-weight: 500;
+  color: var(--ink);
   line-height: 1.3;
 }
 
@@ -6441,6 +6441,20 @@ select.settings-select:not(.block-category-select) {
   font-size: 12px;
   font-weight: 400;
   color: var(--graphite);
+}
+
+.opening-groups .opening-item-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.opening-groups .opening-item-date {
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--graphite);
+  white-space: nowrap;
 }
 
 .opening-groups .opening-item-when.is-muted {

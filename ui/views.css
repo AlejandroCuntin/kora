@@ -8870,6 +8870,15 @@ select.settings-select:not(.block-category-select) {
   color: var(--ink-soft);
 }
 
+.task-block-group .task-exam-suffix {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--lacre) 84%, var(--ink-soft));
+  line-height: 1;
+}
+
 /* --- Etiqueta de fecha límite en Tareas --- */
 .task-due-tag {
   display: inline-flex;

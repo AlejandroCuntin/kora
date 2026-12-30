@@ -410,7 +410,7 @@ function setAutoStart(openAtLogin, requested = false) {
   const launch = { path: process.execPath, args };
   try {
     // Limpia entradas antiguas con nombre personalizado para evitar duplicados en HKCU\...\Run.
-    for (const legacy of ['Renglón', 'Renglon', 'Entrehora']) {
+    for (const legacy of ['Renglón', 'Renglon']) {
       try { app.setLoginItemSettings({ name: legacy, openAtLogin: false }); } catch {}
     }
     if (requested || app.getLoginItemSettings(launch).openAtLogin !== openAtLogin) {
@@ -556,13 +556,6 @@ function ensureWindowsShortcuts() {
     path.join(app.getPath('desktop'), 'Kora.lnk'),
     path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Kora.lnk'),
   ];
-  const legacyPaths = [
-    path.join(app.getPath('desktop'), 'Entrehora.lnk'),
-    path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Entrehora.lnk'),
-  ];
-  for (const legacyPath of legacyPaths) {
-    try { if (fs.existsSync(legacyPath)) fs.unlinkSync(legacyPath); } catch {}
-  }
   for (const shortcutPath of paths) {
     try {
       let needsWrite = true;

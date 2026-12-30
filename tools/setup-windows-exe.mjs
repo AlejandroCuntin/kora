@@ -9,7 +9,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'node_modules', 'electron', 'dist');
 const electronExe = path.join(distDir, 'electron.exe');
 const koraExe = path.join(distDir, 'kora.exe');
-const legacyExe = path.join(distDir, 'entrehora.exe');
 const iconPath = path.join(root, 'assets', 'identidad', 'kora', 'kora.ico');
 const rceditExe = path.join(root, 'node_modules', 'rcedit', 'bin', 'rcedit-x64.exe');
 
@@ -25,9 +24,6 @@ try {
     '--set-version-string', 'ProductName', 'Kora',
     '--set-version-string', 'FileDescription', 'Kora',
   ], { stdio: 'ignore' });
-  try {
-    if (fs.existsSync(legacyExe)) fs.unlinkSync(legacyExe);
-  } catch {}
 } catch (error) {
   console.warn('No se pudo preparar kora.exe (puede estar en ejecución):', error.message);
 }

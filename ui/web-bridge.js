@@ -2,7 +2,6 @@ import { normalizeNotifications, normalizeSettings } from './settings.js';
 import { normalizeSyncMeta } from './sync-merge.js';
 
 export const WEB_DATA_KEY = 'kora:web:data:v1';
-const LEGACY_WEB_DATA_KEY = 'entrehora:web:data:v1';
 const IDB_NAME = 'kora-web-store';
 const IDB_STORE = 'kv';
 
@@ -92,7 +91,7 @@ export function createWebKoraBridge(storage, { isPhone = false, idb = (typeof in
 
   const readLocalSync = () => {
     try {
-      const raw = storage?.getItem?.(WEB_DATA_KEY) ?? storage?.getItem?.(LEGACY_WEB_DATA_KEY);
+      const raw = storage?.getItem?.(WEB_DATA_KEY);
       if (!raw) return null;
       return normalizeParsedWebData(JSON.parse(raw), isPhone);
     } catch {
@@ -120,7 +119,6 @@ export function createWebKoraBridge(storage, { isPhone = false, idb = (typeof in
     let lsOk = false;
     try {
       storage?.setItem?.(WEB_DATA_KEY, JSON.stringify(data));
-      storage?.removeItem?.(LEGACY_WEB_DATA_KEY);
       lsOk = true;
     } catch {
       lsOk = false;

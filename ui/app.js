@@ -2303,7 +2303,6 @@ if (window.kora?.isWeb && !shouldPlayWebLaunchSplash(initialWebSession)) {
 
 const OPENING_SHOWN_KEY = 'kora.opening.lastDay';
 const OPENING_SHOWN_COUNT_KEY = 'kora.opening.shown';
-const LEGACY_OPENING_SHOWN_KEY = 'entrehora.opening.lastDay';
 function getOpeningShownState() {
   try {
     const raw = localStorage.getItem(OPENING_SHOWN_COUNT_KEY);
@@ -2311,7 +2310,7 @@ function getOpeningShownState() {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed.day === 'string') return { day: parsed.day, count: Number(parsed.count) || 0 };
     }
-    const legacyDay = localStorage.getItem(OPENING_SHOWN_KEY) ?? localStorage.getItem(LEGACY_OPENING_SHOWN_KEY);
+    const legacyDay = localStorage.getItem(OPENING_SHOWN_KEY);
     return legacyDay ? { day: legacyDay, count: 1 } : null;
   } catch { return null; }
 }
@@ -2321,7 +2320,6 @@ function markOpeningShownDay(day) {
     const count = prev && prev.day === day ? prev.count + 1 : 1;
     localStorage.setItem(OPENING_SHOWN_COUNT_KEY, JSON.stringify({ day, count }));
     localStorage.setItem(OPENING_SHOWN_KEY, day);
-    localStorage.removeItem(LEGACY_OPENING_SHOWN_KEY);
   } catch {}
 }
 

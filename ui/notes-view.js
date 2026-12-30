@@ -810,6 +810,7 @@ export function renderNotesView(container, ctx) {
     linesStage.append(linesHost, imagesHost, selectionMarquee);
     let focusedIndex = -1;
     let selectedImageId = null;
+    let activeImageDragCleanup = null;
     const selectedLines = new Set();
 
     const getLineElement = (lineIdx) => linesHost.querySelector(`[data-line-idx="${lineIdx}"]`);
@@ -1245,6 +1246,10 @@ export function renderNotesView(container, ctx) {
         lineSelectCleanup();
         lineSelectCleanup = null;
       }
+      if (activeImageDragCleanup) {
+        activeImageDragCleanup(false);
+        activeImageDragCleanup = null;
+      }
     };
 
     copyBtn.onclick = async () => {
@@ -1281,9 +1286,14 @@ export function renderNotesView(container, ctx) {
 
     const startImageDrag = (ev, imageId, blockEl, { requireThreshold = true } = {}) => {
       if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+      if (activeImageDragCleanup) {
+        activeImageDragCleanup(false);
+        activeImageDragCleanup = null;
+      }
       const startX = ev.clientX;
       const startY = ev.clientY;
       const pointerId = ev.pointerId;
+      const captureTarget = ev.currentTarget instanceof Element ? ev.currentTarget : blockEl;
       const stageRectStart = linesStage.getBoundingClientRect();
       const blockRectStart = blockEl.getBoundingClientRect();
       const zoomScale = linesStage.offsetWidth > 0 ? (stageRectStart.width / linesStage.offsetWidth) : 1;
@@ -1297,7 +1307,10 @@ export function renderNotesView(container, ctx) {
 
       let dragging = !requireThreshold;
       let didDrag = false;
+      let ended = false;
+      let captured = false;
       let scrollRaf = 0;
+      let lastAutoScrollTs = 0;
       let lastClientX = startX;
       let lastClientY = startY;
 
@@ -1305,12 +1318,22 @@ export function renderNotesView(container, ctx) {
         let cur = node?.parentElement;
         while (cur && cur !== document.body && cur !== document.documentElement) {
           const oy = getComputedStyle(cur).overflowY;
-          if ((oy === 'auto' || oy === 'scroll') && cur.scrollHeight > cur.clientHeight) return cur;
+          if (oy === 'auto' || oy === 'scroll') return cur;
           cur = cur.parentElement;
         }
-        return wrap.closest('#organizeView') || wrap.closest('.view-pane') || document.scrollingElement || container;
+        return wrap.closest('#notesView') || wrap.closest('.view-pane') || document.scrollingElement || container;
       };
       const scrollHost = findScrollParent(linesStage);
+      const isDocScroll = scrollHost === document.scrollingElement || scrollHost === document.documentElement || scrollHost === document.body;
+      const initialMaxScrollTop = Math.max(0, scrollHost.scrollHeight - scrollHost.clientHeight);
+      // Evita el bucle infinito: el auto-scroll nunca expande el lienzo más allá del contenido actual + un pequeño margen.
+      const maxAutoScrollTop = initialMaxScrollTop + 120;
+      const edge = 48;
+      const initialHostRect = isDocScroll ? null : scrollHost.getBoundingClientRect();
+      const initialTopBound = isDocScroll ? 0 : initialHostRect.top;
+      const initialBottomBound = isDocScroll ? window.innerHeight : initialHostRect.bottom;
+      const startedNearTop = startY < initialTopBound + edge;
+      const startedNearBottom = startY > initialBottomBound - edge;
 
       const updateDragVisuals = (clientX, clientY) => {
         const curStageRect = linesStage.getBoundingClientRect();
@@ -1332,62 +1355,90 @@ export function renderNotesView(container, ctx) {
         }
       };
 
-      const stepAutoScroll = () => {
-        if (!dragging) return;
-        const isDocScroll = scrollHost === document.scrollingElement || scrollHost === document.documentElement || scrollHost === document.body;
-        const topBound = isDocScroll ? 0 : scrollHost.getBoundingClientRect().top;
-        const bottomBound = isDocScroll ? window.innerHeight : scrollHost.getBoundingClientRect().bottom;
-        const edge = 64;
-        if (lastClientY < topBound + edge) {
-          scrollHost.scrollTop -= Math.max(4, Math.round((topBound + edge - lastClientY) / 4));
-          updateDragVisuals(lastClientX, lastClientY);
-        } else if (lastClientY > bottomBound - edge) {
-          scrollHost.scrollTop += Math.max(4, Math.round((lastClientY - (bottomBound - edge)) / 4));
-          updateDragVisuals(lastClientX, lastClientY);
+      const stepAutoScroll = (ts) => {
+        if (!dragging || ended) return;
+        if (!blockEl.isConnected || !scrollHost.isConnected) {
+          cleanup(false);
+          return;
+        }
+        const dt = lastAutoScrollTs ? Math.min(0.05, Math.max(0, (ts - lastAutoScrollTs) / 1000)) : 0;
+        lastAutoScrollTs = ts;
+        if (dt > 0) {
+          const rect = isDocScroll ? null : scrollHost.getBoundingClientRect();
+          const topBound = isDocScroll ? 0 : rect.top;
+          const bottomBound = isDocScroll ? window.innerHeight : rect.bottom;
+          const canScrollUp = !startedNearTop || lastClientY < startY - 6;
+          const canScrollDown = !startedNearBottom || lastClientY > startY + 6;
+          let delta = 0;
+
+          if (canScrollUp && lastClientY < topBound + edge && scrollHost.scrollTop > 0) {
+            const intensity = Math.min(1, (topBound + edge - lastClientY) / edge);
+            const speed = (140 + intensity * 380) / zoomScale;
+            delta = -Math.min(scrollHost.scrollTop, speed * dt);
+          } else if (canScrollDown && lastClientY > bottomBound - edge) {
+            const realMax = Math.max(0, scrollHost.scrollHeight - scrollHost.clientHeight);
+            const cap = Math.min(realMax, maxAutoScrollTop);
+            if (scrollHost.scrollTop < cap) {
+              const intensity = Math.min(1, (lastClientY - (bottomBound - edge)) / edge);
+              const speed = (140 + intensity * 380) / zoomScale;
+              delta = Math.min(cap - scrollHost.scrollTop, speed * dt);
+            }
+          }
+
+          if (Math.abs(delta) >= 0.5) {
+            const before = scrollHost.scrollTop;
+            scrollHost.scrollTop = before + delta;
+            if (scrollHost.scrollTop !== before) {
+              updateDragVisuals(lastClientX, lastClientY);
+            }
+          }
         }
         scrollRaf = requestAnimationFrame(stepAutoScroll);
       };
 
       const beginDrag = () => {
+        if (ended) return;
         dragging = true;
         didDrag = true;
+        lastAutoScrollTs = 0;
         blockEl.classList.add('is-dragging');
         linesStage.classList.add('is-reordering-image');
         window.getSelection()?.removeAllRanges();
+        try {
+          captureTarget.setPointerCapture?.(pointerId);
+          captured = true;
+        } catch {}
         updateDragVisuals(lastClientX, lastClientY);
         scrollRaf = requestAnimationFrame(stepAutoScroll);
       };
 
-      if (dragging) {
-        ev.preventDefault();
-        beginDrag();
-      }
-
-      const onMove = (moveEv) => {
-        if (moveEv.pointerId !== pointerId) return;
-        lastClientX = moveEv.clientX;
-        lastClientY = moveEv.clientY;
-        if (!dragging) {
-          if (Math.hypot(moveEv.clientX - startX, moveEv.clientY - startY) < 4) return;
-          beginDrag();
-        }
-        moveEv.preventDefault();
-        updateDragVisuals(moveEv.clientX, moveEv.clientY);
-      };
-
       const cleanup = (commit) => {
+        if (ended) return;
+        ended = true;
+        const wasDragging = dragging;
+        dragging = false;
         cancelAnimationFrame(scrollRaf);
+        scrollRaf = 0;
+        if (activeImageDragCleanup === cleanup) activeImageDragCleanup = null;
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onCancel);
         window.removeEventListener('keydown', onEsc, true);
+        window.removeEventListener('blur', onBlur);
+        window.removeEventListener('contextmenu', onBlur);
+        document.removeEventListener('visibilitychange', onVisibility);
+        captureTarget.removeEventListener('lostpointercapture', onLostCapture);
+        if (captured) {
+          captured = false;
+          try { captureTarget.releasePointerCapture?.(pointerId); } catch {}
+        }
         blockEl.classList.remove('is-dragging');
         linesStage.classList.remove('is-reordering-image');
         if (!commit) {
           blockEl.style.setProperty('--img-x', String(prevX));
           blockEl.style.setProperty('--img-y', `${prevY}px`);
           updateStageMinHeight();
-        } else if (dragging) {
+        } else if (wasDragging) {
           const movedX = Math.abs(nextX - prevX) >= 0.1;
           const movedY = Math.abs(nextY - prevY) >= 1;
           if (att) {
@@ -1409,6 +1460,22 @@ export function renderNotesView(container, ctx) {
         }
       };
 
+      const onMove = (moveEv) => {
+        if (ended || moveEv.pointerId !== pointerId) return;
+        if (moveEv.pointerType === 'mouse' && (moveEv.buttons & 1) === 0) {
+          cleanup(true);
+          return;
+        }
+        lastClientX = moveEv.clientX;
+        lastClientY = moveEv.clientY;
+        if (!dragging) {
+          if (Math.hypot(moveEv.clientX - startX, moveEv.clientY - startY) < 4) return;
+          beginDrag();
+        }
+        moveEv.preventDefault();
+        updateDragVisuals(moveEv.clientX, moveEv.clientY);
+      };
+
       const onUp = (upEv) => {
         if (upEv.pointerId !== pointerId) return;
         cleanup(true);
@@ -1422,11 +1489,24 @@ export function renderNotesView(container, ctx) {
         kEv.preventDefault();
         cleanup(false);
       };
+      const onBlur = () => cleanup(true);
+      const onVisibility = () => { if (document.hidden) cleanup(true); };
+      const onLostCapture = () => cleanup(true);
 
+      activeImageDragCleanup = cleanup;
       window.addEventListener('pointermove', onMove, { passive: false });
       window.addEventListener('pointerup', onUp);
       window.addEventListener('pointercancel', onCancel);
       window.addEventListener('keydown', onEsc, true);
+      window.addEventListener('blur', onBlur);
+      window.addEventListener('contextmenu', onBlur);
+      document.addEventListener('visibilitychange', onVisibility);
+      captureTarget.addEventListener('lostpointercapture', onLostCapture);
+
+      if (dragging) {
+        ev.preventDefault();
+        beginDrag();
+      }
     };
 
     const startImageResize = (ev, imageId, blockEl, imgEl, mode = 'corner') => {

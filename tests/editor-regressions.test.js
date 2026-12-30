@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 async function checkEditors() {
   const { createAddModal } = await import('../ui/add-modal.js');
   const { createBlockView } = await import('../ui/block-view.js');
+  const { renderNotesView } = await import('../ui/notes-view.js');
   const results = [];
   const check = (condition, message) => { if (!condition) throw new Error(message); };
   const same = (actual, expected, message) =>
@@ -109,6 +110,78 @@ async function checkEditors() {
     same([additions[0]?.[0].id, additions[0]?.[1], additions[0]?.[2]], ['b', 'Nueva', '2026-12-07'],
       'Se perdió el día al añadir');
   });
+  run('mover una imagen en Notas detiene el auto-scroll al perder foco y no se dispara al infinito', () => {
+    const host = document.createElement('section');
+    host.id = 'notesView';
+    host.style.cssText = 'position:fixed;inset:0;height:400px;overflow-y:auto;';
+    document.body.append(host);
+    const svg = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160"><rect width="240" height="160" fill="#d6a461"/></svg>');
+    const note = {
+      id: 'n1',
+      title: 'Prueba',
+      content: Array.from({ length: 24 }, (_, i) => `Linea ${i + 1}`).join('\n') + '\n![img](kora-img://img1)\n',
+      attachments: { img1: { dataUrl: svg, x: 10, y: 80, w: 220 } },
+    };
+    renderNotesView(host, {
+      data: { settings: { shortcuts: {} }, notes: [note] },
+      activeNoteId: 'n1',
+      focusBodyOnOpen: false,
+      shortcuts: {},
+      onUpdateNote: (_id, patch) => Object.assign(note, patch),
+    });
+
+    const origRaf = window.requestAnimationFrame;
+    const origCancel = window.cancelAnimationFrame;
+    let nextRafId = 1;
+    const pendingRafs = new Map();
+    window.requestAnimationFrame = (cb) => {
+      const id = nextRafId++;
+      pendingRafs.set(id, cb);
+      return id;
+    };
+    window.cancelAnimationFrame = (id) => { pendingRafs.delete(id); };
+    const stepFrames = (count, stepMs = 16) => {
+      let ts = 1000;
+      for (let i = 0; i < count; i += 1) {
+        ts += stepMs;
+        const batch = [...pendingRafs.entries()];
+        pendingRafs.clear();
+        for (const [, cb] of batch) cb(ts);
+      }
+    };
+
+    try {
+      const img = host.querySelector('.note-image-img');
+      const block = host.querySelector('.note-image-block');
+      const nr = host.getBoundingClientRect();
+      const ir = img.getBoundingClientRect();
+      const initialMax = Math.max(0, host.scrollHeight - host.clientHeight);
+      const sx = ir.left + 40;
+      const sy = ir.top + 40;
+
+      // 1) Mantener la imagen en el borde inferior durante 200 frames no puede disparar el scroll al infinito.
+      img.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1, clientX: sx, clientY: sy }));
+      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1, clientX: sx, clientY: nr.bottom - 10 }));
+      stepFrames(200, 16);
+      check(host.scrollTop <= initialMax + 125, `El auto-scroll se disparó demasiado: ${host.scrollTop} vs ${initialMax}`);
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons: 0, clientX: sx, clientY: nr.bottom - 10 }));
+      check(!block.classList.contains('is-dragging') && pendingRafs.size === 0, 'El arrastre no se limpió al soltar');
+
+      // 2) Perder el foco (blur) durante un arrastre cancela de inmediato el auto-scroll.
+      host.scrollTop = 0;
+      const ir2 = img.getBoundingClientRect();
+      img.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 2, pointerType: 'mouse', button: 0, buttons: 1, clientX: ir2.left + 30, clientY: ir2.top + 30 }));
+      window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, cancelable: true, pointerId: 2, pointerType: 'mouse', button: 0, buttons: 1, clientX: ir2.left + 30, clientY: nr.bottom - 10 }));
+      window.dispatchEvent(new Event('blur'));
+      const scrollAtBlur = host.scrollTop;
+      stepFrames(60, 16);
+      check(!block.classList.contains('is-dragging'), 'Siguió en estado is-dragging tras blur');
+      check(host.scrollTop === scrollAtBlur && pendingRafs.size === 0, 'La cámara siguió moviéndose tras blur');
+    } finally {
+      window.requestAnimationFrame = origRaf;
+      window.cancelAnimationFrame = origCancel;
+    }
+  });
   return results;
 }
 
@@ -160,7 +233,7 @@ if (process.versions.electron) {
     const resultLine = child.stdout.split(/\r?\n/).find((line) => line.startsWith('EDITOR_RESULTS:'));
     assert.ok(resultLine, child.stdout);
     const results = JSON.parse(resultLine.slice('EDITOR_RESULTS:'.length));
-    assert.equal(results.length, 6);
+    assert.equal(results.length, 7);
     for (const result of results) {
       await t.test(result.name, () => assert.equal(result.ok, true, result.error));
     }

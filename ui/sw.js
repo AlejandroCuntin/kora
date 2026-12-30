@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kora-pwa-v192';
+const CACHE_NAME = 'kora-pwa-v193';
 const ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const ASSETS = [
   './fonts/ia-writer-mono-700.woff2',
   './app.js',
   './web-bridge.js',
+  './web-session.js',
   './sync-merge.js',
   './sync-client.js',
   './dates.js',

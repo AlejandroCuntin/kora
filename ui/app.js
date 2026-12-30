@@ -24,6 +24,7 @@ import { autoCompletePassedBlocks, isBlockTimePassed } from './auto-complete.js'
 import { installCustomColorPickers } from './color-picker.js';
 import { stampAgendaChanges } from './sync-merge.js';
 import { createSyncClient, SUPABASE_SETUP_SQL } from './sync-client.js';
+import { readWebSession, writeWebSession, shouldPlayWebLaunchSplash, resolveRestoredWebSession } from './web-session.js';
 
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls, txt) => {
@@ -520,6 +521,20 @@ async function init() {
   }
   backupSettings = setupBackupSettings({ flush: persistence.flush, acceptData: acceptRestoredData, toast, runExclusive: withAgendaLock });
   void setupHelpSettings(toast);
+  const restoredWebSession = window.kora.isWeb
+    ? resolveRestoredWebSession(initialWebSession, {
+      today: lastToday,
+      defaultView: viewMode,
+      noteIds: new Set((data.notes || []).map((n) => n.id)),
+    })
+    : null;
+  if (restoredWebSession) {
+    viewMode = restoredWebSession.viewMode;
+    viewDate = restoredWebSession.viewDate;
+    viewMonday = D.ymd(D.mondayOf(D.fromYmd(viewDate)));
+    organizeTab = restoredWebSession.organizeTab;
+    activeNoteId = restoredWebSession.activeNoteId;
+  }
   for (const btn of document.querySelectorAll('.range-btn[data-range]')) {
     btn.classList.toggle('active', btn.dataset.range === viewMode);
   }
@@ -527,9 +542,20 @@ async function init() {
   const migratedTasks = pinRecurringBlockTasks(data, todayStr());
   const autoCompleted = autoCompletePassedBlocks(data);
   if (migratedTasks || autoCompleted) void save();
-  switchTab('schedule');
+  const initialTab = restoredWebSession?.activeTab || 'schedule';
+  const restoredScrollTop = restoredWebSession?.scrollTop ?? null;
+  let restoredScrollOnBoot = restoredScrollTop != null;
+  switchTab(initialTab);
   render();
-  scrollToCurrentHour();
+  if (restoredScrollOnBoot) {
+    requestAnimationFrame(() => {
+      const container = activeScrollContainer();
+      if (container) container.scrollTop = restoredScrollTop;
+    });
+  } else if (initialTab === 'schedule') {
+    scrollToCurrentHour();
+  }
+  persistWebSession();
   window.kora.win?.onReset?.(() => {
     releaseCloseLock();
     clearTimeout(openingReminderTimer);
@@ -557,8 +583,9 @@ async function init() {
     openReminder(target);
   });
   window.kora.notifications.onOpening(async () => {
-    if (Date.now() - launchSplashStartedAt > 1500) playLaunchSplash();
-    if (activeTab === 'schedule') scrollToCurrentHour();
+    if (!window.kora.isWeb && Date.now() - launchSplashStartedAt > 1500) playLaunchSplash();
+    if (activeTab === 'schedule' && !restoredScrollOnBoot) scrollToCurrentHour();
+    restoredScrollOnBoot = false;
     if (window.kora.isWeb && syncClient?.isConnected()) {
       await Promise.race([
         syncClient.syncNow().catch(() => {}),
@@ -573,17 +600,25 @@ async function init() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       lastHiddenAt = Date.now();
+      flushNoteSave();
+      persistWebSession();
       clearTimeout(tickTimer);
       tickTimer = null;
     } else {
+      persistWebSession();
       if (window.kora.isWeb && lastHiddenAt && Date.now() - lastHiddenAt >= 1500) {
-        playLaunchSplash();
         showOpeningReminder();
       }
       tick();
       scheduleTick();
     }
   });
+  if (window.kora.isWeb) {
+    window.addEventListener('pagehide', () => {
+      flushNoteSave();
+      persistWebSession();
+    });
+  }
   let resizeFrame = 0;
   window.addEventListener('resize', () => {
     if (resizeFrame) return;
@@ -725,6 +760,7 @@ function switchTab(tab) {
   if (tab === 'subjects') renderSubjects();
   if (tab === 'settings') void syncSettingsPage();
   syncMobileHeadAction();
+  persistWebSession();
 }
 
 function detachTaskToInbox(task) {
@@ -1213,6 +1249,7 @@ function openNoteDialog(existingNote = null) {
       save();
       activeNoteId = note.id;
       noteFocusBody = true;
+      persistWebSession();
       renderNotes();
     }
   };
@@ -1229,7 +1266,10 @@ function confirmDeleteNote(note) {
       flushNoteSave();
       performUndoable(`Nota eliminada: ${note.title || 'Sin título'}`, () => {
         data.notes = (data.notes || []).filter((n) => n.id !== note.id);
-        if (activeNoteId === note.id) activeNoteId = null;
+        if (activeNoteId === note.id) {
+          activeNoteId = null;
+          persistWebSession();
+        }
       });
     },
   });
@@ -1249,11 +1289,13 @@ function renderNotes() {
     onOpenNote: (id) => {
       flushNoteSave();
       activeNoteId = id;
+      persistWebSession();
       renderNotes();
     },
     onCloseNote: () => {
       flushNoteSave();
       activeNoteId = null;
+      persistWebSession();
       renderNotes();
     },
     onCreateDialog: () => openNoteDialog(null),
@@ -1491,6 +1533,7 @@ function setViewMode(mode) {
   syncMobileRangeUI(mode);
   render();
   if (changed) scrollToCurrentHour();
+  persistWebSession();
 }
 
 function stepView(dir) {
@@ -1508,6 +1551,7 @@ function stepView(dir) {
   }
   render();
   if (!scrollToCurrentHour()) $('#page').scrollTo({ top: 0, left: 0 });
+  persistWebSession();
 }
 
 function renderHead() {
@@ -2061,6 +2105,7 @@ function goToWeek(day) {
   if (changed) {
     render();
     if (!scrollToCurrentHour()) $('#page').scrollTo({ top: 0, left: 0 });
+    persistWebSession();
   }
 }
 
@@ -2151,6 +2196,45 @@ function waitLogoReady(img) {
   return Promise.race([ready, new Promise((resolve) => setTimeout(resolve, 700))]);
 }
 
+function activeScrollContainer() {
+  if (activeTab === 'schedule') return $('#page');
+  if (activeTab === 'tasks') return $('#tasksView');
+  if (activeTab === 'notes') return $('#notesView');
+  if (activeTab === 'subjects') return $('#subjectsView');
+  if (activeTab === 'settings') return $('#settingsView');
+  return null;
+}
+
+function persistWebSession() {
+  if (!window.kora?.isWeb || !viewDate) return;
+  const container = activeScrollContainer();
+  writeWebSession({
+    activeTab,
+    organizeTab,
+    activeNoteId,
+    viewMode,
+    viewDate,
+    savedToday: todayStr(),
+    scrollTop: container ? container.scrollTop : null,
+  });
+}
+
+function hideLaunchSplashImmediate() {
+  const splash = $('#launchSplash');
+  launchSplashRunId += 1;
+  clearTimeout(launchSplashHoldTimer);
+  clearTimeout(launchSplashFadeTimer);
+  if (launchSplashResolve) {
+    const prev = launchSplashResolve;
+    launchSplashResolve = null;
+    prev();
+  }
+  launchSplashReady = Promise.resolve();
+  if (!splash) return;
+  splash.classList.remove('is-leaving', 'is-animating');
+  splash.hidden = true;
+}
+
 function primeLaunchSplash() {
   const splash = $('#launchSplash');
   if (!splash) return;
@@ -2210,7 +2294,12 @@ function playLaunchSplash() {
     });
   });
 }
-playLaunchSplash();
+const initialWebSession = window.kora?.isWeb ? readWebSession() : null;
+if (window.kora?.isWeb && !shouldPlayWebLaunchSplash(initialWebSession)) {
+  hideLaunchSplashImmediate();
+} else {
+  playLaunchSplash();
+}
 
 const OPENING_SHOWN_KEY = 'kora.opening.lastDay';
 const OPENING_SHOWN_COUNT_KEY = 'kora.opening.shown';
